@@ -1,0 +1,2069 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8"/>
+<meta name="viewport" content="width=device-width,initial-scale=1.0"/>
+<title>Data Scientist Roadmap Dashboard</title>
+<link rel="preconnect" href="https://fonts.googleapis.com"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&family=Outfit:wght@300;400;600;700;800&display=swap" rel="stylesheet"/>
+<style>
+:root{
+  --bg:#0a0d14;--bg2:#0f1420;--bg3:#131929;--bgh:#1a2238;
+  --bdr:rgba(255,255,255,.07);--bdg:rgba(99,179,237,.25);
+  --l1:#6b7280;--l2:#3b82f6;--l3:#8b5cf6;--l4:#f59e0b;--l5:#ef4444;
+  --cc:#60a5fa;--pc:#fb923c;--gc:#4ade80;--rc:#f87171;
+  --tp:#f1f5f9;--ts:#94a3b8;--tm:#475569;--r:6px;--rl:18px;
+}
+*,*::before,*::after{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--tp);min-height:100vh;overflow-x:auto}
+body::before{content:'';position:fixed;inset:0;background:
+  radial-gradient(ellipse 80% 50% at 10% 20%,rgba(59,130,246,.08) 0%,transparent 60%),
+  radial-gradient(ellipse 60% 40% at 90% 80%,rgba(139,92,246,.08) 0%,transparent 60%),
+  radial-gradient(ellipse 50% 60% at 50% 50%,rgba(245,158,11,.04) 0%,transparent 70%);
+  pointer-events:none;z-index:0}
+/* HEADER */
+header{position:relative;z-index:10;padding:44px 48px 24px;text-align:center;background:linear-gradient(180deg,rgba(15,20,32,.95) 0%,transparent 100%)}
+.eyebrow{display:inline-flex;align-items:center;gap:8px;font-size:11px;font-weight:600;letter-spacing:.15em;text-transform:uppercase;color:var(--cc);background:rgba(96,165,250,.1);border:1px solid rgba(96,165,250,.2);border-radius:99px;padding:5px 14px;margin-bottom:14px}
+h1{font-family:'Outfit',sans-serif;font-size:clamp(26px,4vw,48px);font-weight:800;letter-spacing:-.03em;line-height:1.1;background:linear-gradient(135deg,#f1f5f9 30%,#93c5fd 70%,#c4b5fd 100%);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;margin-bottom:10px}
+.hsub{font-size:13.5px;color:var(--ts);max-width:520px;margin:0 auto 22px;line-height:1.7}
+/* LEGEND */
+.legend{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px 18px;margin-bottom:8px}
+.li{display:flex;align-items:center;gap:6px;font-size:12px;font-weight:500;color:var(--ts);cursor:pointer;transition:color .2s;user-select:none}
+.li:hover{color:var(--tp)}.ld{width:9px;height:9px;border-radius:50%;flex-shrink:0}
+/* TOOLBAR */
+.toolbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:10px 28px;background:rgba(15,20,32,.8);border-top:1px solid var(--bdr);border-bottom:1px solid var(--bdr);position:relative;z-index:20}
+.tb-sep{width:1px;height:22px;background:var(--bdr);margin:0 4px}
+.tb-btn{display:flex;align-items:center;gap:5px;padding:5px 13px;border-radius:var(--r);border:1px solid var(--bdr);background:var(--bg2);color:var(--ts);font-size:11.5px;font-weight:500;cursor:pointer;transition:all .18s;font-family:inherit;white-space:nowrap}
+.tb-btn:hover{border-color:rgba(255,255,255,.18);color:var(--tp);background:var(--bgh)}
+.tb-btn.active{background:rgba(59,130,246,.18);border-color:rgba(59,130,246,.5);color:var(--cc)}
+.tb-btn.danger{border-color:rgba(248,113,113,.3);color:var(--rc)}
+.tb-btn.danger:hover{background:rgba(248,113,113,.12);border-color:rgba(248,113,113,.5)}
+.tb-btn.danger.active{background:rgba(248,113,113,.15);border-color:rgba(248,113,113,.5)}
+.tb-btn.success{border-color:rgba(74,222,128,.3);color:var(--gc)}
+.tb-btn.success:hover{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.5)}
+/* MODE BANNER */
+.mode-banner{display:none;position:fixed;bottom:80px;left:50%;transform:translateX(-50%);background:#1e3a5f;border:1px solid var(--cc);color:var(--tp);padding:8px 20px;border-radius:99px;font-size:12px;font-weight:600;z-index:200;gap:10px;align-items:center}
+.mode-banner.show{display:flex}
+.mode-cancel{cursor:pointer;color:var(--rc);font-size:14px;margin-left:4px}
+/* FILTER BAR */
+.fbar{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:6px;padding:10px 28px 6px;position:relative;z-index:10}
+.fb{padding:5px 14px;border-radius:99px;border:1px solid var(--bdr);background:var(--bg2);color:var(--ts);font-size:11.5px;font-weight:500;cursor:pointer;transition:all .2s;font-family:inherit}
+.fb:hover{border-color:rgba(255,255,255,.2);color:var(--tp);background:var(--bgh)}
+.fb.on{background:rgba(59,130,246,.15);border-color:rgba(59,130,246,.5);color:var(--cc)}
+/* LEVEL BAR */
+.lvbar{display:grid;position:sticky;top:0;z-index:50;background:rgba(10,13,20,.94);backdrop-filter:blur(16px);border-bottom:1px solid var(--bdr);padding:0 28px}
+.lvlbl{font-size:10px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tm);padding:12px;display:flex;align-items:center}
+.lvh{padding:9px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:2px;cursor:text}
+.lvh.editable:hover{background:rgba(255,255,255,.04);border-radius:var(--r)}
+.lvn{font-family:'Outfit',sans-serif;font-size:16px;font-weight:700}
+.lv1 .lvn{color:var(--l1)}.lv2 .lvn{color:var(--l2)}.lv3 .lvn{color:var(--l3)}.lv4 .lvn{color:var(--l4)}.lv5 .lvn{color:var(--l5)}
+/* WRAPPER */
+.rw{position:relative;z-index:5;padding:12px 28px 80px;max-width:100%;overflow-x:auto}
+/* SECTION GROUP */
+.sg{margin-bottom:12px;border-radius:var(--rl);border:1px solid var(--bdr);background:var(--bg3);overflow-x:auto;overflow-y:visible;transition:box-shadow .3s}
+.sg:hover{box-shadow:0 0 24px rgba(99,179,237,.1)}
+.sgh{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--bdr);background:var(--bg2);cursor:pointer;user-select:none}
+.sgi{font-size:18px}.sgt{font-family:'Outfit',sans-serif;font-size:14.5px;font-weight:700}
+.sgm{font-size:10.5px;color:var(--tm);margin-left:auto}
+.sgc{font-size:12px;color:var(--tm);transition:transform .3s}
+/* DOMAIN BLOCK */
+.db{border-bottom:1px solid var(--bdr)}.db:last-child{border-bottom:none}
+.inh{display:grid;border-bottom:1px solid var(--bdr)}
+.inht{padding:8px 12px;font-size:12px;font-weight:700;border-right:1px solid var(--bdr);display:flex;align-items:center;gap:6px;position:relative}
+/* SUB ROW */
+.sr{display:grid;border-top:1px solid var(--bdr);align-items:stretch}
+.sr:first-child{border-top:none}
+/* LABEL CELLS */
+.cl{display:flex;align-items:center;justify-content:center;padding:8px 10px;text-align:center;font-size:10px;font-weight:600;letter-spacing:.03em;color:#94a3b8;border-right:1px solid var(--bdr);line-height:1.4;cursor:text;position:relative;word-break:break-word}
+.cl:hover{background:rgba(255,255,255,.02)}
+.clv{writing-mode:vertical-rl;text-orientation:mixed;font-size:9.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;color:#94a3b8}
+/* LEVEL CELL */
+.lc{padding:8px 8px 14px;border-right:1px solid var(--bdr);display:flex;flex-direction:column;gap:5px;min-height:60px;position:relative;transition:background .15s}
+.lc:last-child{border-right:none}
+.lc.drop-target{background:rgba(99,179,237,.08);outline:1px dashed var(--cc)}
+.lc.add-hover{background:rgba(74,222,128,.06);cursor:pointer}
+.a1{border-top:2px solid var(--l1)!important}.a2{border-top:2px solid var(--l2)!important}
+.a3{border-top:2px solid var(--l3)!important}.a4{border-top:2px solid var(--l4)!important}.a5{border-top:2px solid var(--l5)!important}
+/* LEVEL NAME */
+.lname{font-size:9px;font-weight:700;color:#94a3b8;text-transform:uppercase;letter-spacing:.05em;padding:2px 0 4px;border-bottom:1px solid rgba(255,255,255,.07);margin-bottom:5px;cursor:text;word-break:break-word;white-space:normal;line-height:1.3}
+.lname:hover{color:#cbd5e1}
+/* BLOCK / PILL */
+.p{display:flex;align-items:flex-start;gap:4px;padding:5px 44px 5px 8px;border-radius:var(--r);font-size:11px;font-weight:500;line-height:1.45;border:1px solid transparent;position:relative;width:100%;cursor:grab;transition:all .15s;user-select:none;word-break:break-word}
+.blk-txt{word-break:break-word;overflow-wrap:break-word;flex:1;min-width:0;white-space:normal}
+/* STATUS BUTTON */
+.blk-status{position:absolute;bottom:3px;right:18px;width:10px;height:10px;border-radius:50%;border:1px solid rgba(255,255,255,.15);cursor:pointer;transition:all .18s;background:#374151;flex-shrink:0;padding:0;display:block}
+.blk-status:hover{transform:scale(1.25)}
+.blk-status[data-s="none"]{background:#374151;border-color:rgba(248,113,113,.4)}
+.blk-status[data-s="progress"]{background:#f59e0b;border-color:#fbbf24;box-shadow:0 0 5px rgba(245,158,11,.5)}
+.blk-status[data-s="done"]{background:#22c55e;border-color:#4ade80;box-shadow:0 0 5px rgba(34,197,94,.5)}
+/* HEADER STATS */
+.hstats{display:flex;flex-direction:column;align-items:center;gap:8px;padding:14px 48px 0;position:relative;z-index:10}
+.hstats-row{display:flex;align-items:center;justify-content:center;flex-wrap:wrap;gap:4px 20px}
+.hstats-divider{width:1px;height:30px;background:var(--bdr)}
+.hsi{display:flex;flex-direction:column;align-items:center;gap:2px;cursor:pointer;padding:6px 10px;border-radius:var(--r);border:1px solid transparent;transition:all .18s}
+.hsi:hover{background:rgba(255,255,255,.04);border-color:var(--bdr)}
+.hsi.active-filter{border-color:rgba(255,255,255,.2);background:rgba(255,255,255,.06)}
+.hsn{font-family:'Outfit',sans-serif;font-size:22px;font-weight:800;background:linear-gradient(135deg,#f1f5f9,#93c5fd);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text;transition:transform .15s}
+.hsi:hover .hsn{transform:scale(1.08)}
+.hsl{font-size:9.5px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--tm)}
+.p:hover{transform:translateY(-1px);filter:brightness(1.15);z-index:5}
+.p.dragging{opacity:.35;transform:scale(.97)}
+.p.delete-mode{cursor:pointer}
+.p.delete-mode:hover{border-color:var(--rc)!important;filter:brightness(.8) saturate(.5)}
+.pc{background:rgba(96,165,250,.1);border-color:rgba(96,165,250,.25);color:#93c5fd}
+.pp{background:rgba(251,146,60,.1);border-color:rgba(251,146,60,.25);color:#fdba74}
+.pg{background:rgba(74,222,128,.1);border-color:rgba(74,222,128,.25);color:#86efac}
+.pr{background:rgba(248,113,113,.1);border-color:rgba(248,113,113,.25);color:#fca5a5}
+.p.hid{display:none!important}
+.blk-del{display:none;position:absolute;top:3px;right:4px;background:rgba(255,255,255,0.08);border:1px solid rgba(255,255,255,0.15);border-radius:3px;color:var(--ts);cursor:pointer;font-size:12px;line-height:1;width:15px;height:15px;align-items:center;justify-content:center;padding:0;transition:all .15s;z-index:4;}
+.p:hover .blk-del{display:flex;}
+.blk-del:hover{background:rgba(239,68,68,0.25);border-color:#ef4444;color:#fca5a5}
+/* INLINE EDIT */
+.inline-edit{width:100%;background:var(--bg2);border:1px solid var(--cc);border-radius:var(--r);color:var(--tp);font-size:10.5px;padding:3px 6px;font-family:inherit;outline:none}
+.lname-edit{width:100%;background:transparent;border:none;border-bottom:1px solid var(--cc);color:var(--ts);font-size:8.5px;font-weight:700;text-transform:uppercase;letter-spacing:.05em;font-family:inherit;outline:none;padding:2px 0}
+/* CELL + BUTTON */
+.cell-add-btn{position:absolute;bottom:4px;right:4px;width:16px;height:16px;border-radius:50%;background:rgba(74,222,128,.15);border:1px solid rgba(74,222,128,.3);color:var(--gc);font-size:12px;line-height:1;cursor:pointer;display:none;align-items:center;justify-content:center;transition:all .15s}
+.lc:hover .cell-add-btn{display:flex}
+.cell-add-btn:hover{background:rgba(74,222,128,.3)}
+/* ROW DELETE BUTTON */
+.row-del-btn{display:none;position:absolute;top:50%;right:4px;transform:translateY(-50%);background:none;border:none;color:var(--tm);cursor:pointer;font-size:10px;padding:2px 4px;transition:color .15s;z-index:10}
+.cl:hover .row-del-btn,.inht:hover .row-del-btn{display:block}
+.row-del-btn:hover{color:var(--rc)}
+/* ROW DRAG */
+.row-drag-handle{display:none;position:absolute;left:2px;top:50%;transform:translateY(-50%);color:var(--tm);font-size:13px;cursor:grab;line-height:1;user-select:none}
+.cl.clv:hover .row-drag-handle,.fn-lbl:hover .row-drag-handle{display:block}
+.row-drag-handle:hover{color:var(--ts)}
+.db.row-drag-over,.fn-db.row-drag-over{background:rgba(99,179,237,.08)!important;outline:1px dashed var(--cc)}
+/* INDUSTRY DELETE */
+.inht-del{display:none;margin-left:auto;background:none;border:none;color:var(--tm);cursor:pointer;font-size:11px;transition:color .15s}
+.inht:hover .inht-del{display:block}
+.inht-del:hover{color:var(--rc)}
+/* STATS BAR (kept as thin footer) */
+.sbar{display:none}
+/* ADD BLOCK DIALOG */
+.dialog-overlay{display:none;position:fixed;inset:0;background:rgba(0,0,0,.6);z-index:300;align-items:center;justify-content:center}
+.dialog-overlay.show{display:flex}
+.dialog{background:var(--bg2);border:1px solid var(--bdr);border-radius:var(--rl);padding:24px;width:340px;display:flex;flex-direction:column;gap:14px}
+.dialog h3{font-family:'Outfit',sans-serif;font-size:16px;font-weight:700;color:var(--tp)}
+.dialog label{font-size:11.5px;color:var(--ts);display:flex;flex-direction:column;gap:5px}
+.dialog input,.dialog select{background:var(--bg);border:1px solid var(--bdr);border-radius:var(--r);color:var(--tp);font-size:12.5px;padding:7px 10px;font-family:inherit;outline:none;width:100%}
+.dialog input:focus,.dialog select:focus{border-color:var(--cc)}
+.dialog-btns{display:flex;gap:8px;justify-content:flex-end}
+.d-btn{padding:7px 16px;border-radius:var(--r);border:1px solid var(--bdr);font-size:12px;font-weight:600;cursor:pointer;font-family:inherit;transition:all .15s}
+.d-btn.primary{background:var(--cc);border-color:var(--cc);color:#0a0d14}
+.d-btn.cancel{background:transparent;color:var(--ts)}
+.d-btn:hover{opacity:.85}
+/* TABS */
+.tabbar{display:flex;align-items:flex-end;justify-content:center;gap:2px;padding:0 28px;background:var(--bg2);border-bottom:2px solid var(--bdr);position:relative;z-index:30}
+.tab{font-family:'Outfit',sans-serif;font-size:13px;font-weight:700;letter-spacing:.02em;padding:10px 28px;border:none;border-bottom:2px solid transparent;background:transparent;color:var(--tm);cursor:pointer;transition:all .2s;margin-bottom:-2px;border-radius:var(--r) var(--r) 0 0}
+.tab:hover{color:var(--ts);background:rgba(255,255,255,.03)}
+.tab.active{color:var(--tp);border-bottom-color:var(--cc);background:rgba(96,165,250,.07)}
+.tabpane{display:none}.tabpane.active{display:block}
+/* FUNCTION TAB */
+.fn-wrap{padding:12px 28px 80px;max-width:100%;overflow-x:auto;position:relative;z-index:5}
+.fn-lvbar{display:none}
+.fn-sg{margin-bottom:12px;border-radius:var(--rl);border:1px solid var(--bdr);background:var(--bg3);overflow-x:auto;overflow-y:visible}
+.fn-sgh{display:flex;align-items:center;gap:12px;padding:12px 20px;border-bottom:1px solid var(--bdr);background:var(--bg2);cursor:pointer;user-select:none}
+.fn-db{border-bottom:1px solid var(--bdr)}.fn-db:last-child{border-bottom:none}
+.fn-row{display:grid;align-items:stretch}
+.fn-row+.fn-row{border-top:1px solid var(--bdr)}
+.fn-lbl{display:flex;align-items:center;justify-content:center;padding:8px 6px;text-align:center;font-size:9.5px;font-weight:700;letter-spacing:.04em;text-transform:uppercase;color:#94a3b8;border-right:1px solid var(--bdr);writing-mode:vertical-rl;cursor:text;word-break:break-word}
+.fn-lbl2{display:flex;align-items:center;justify-content:center;padding:8px 10px;text-align:left;font-size:10px;font-weight:600;color:#94a3b8;border-right:1px solid var(--bdr);line-height:1.4;cursor:text;word-break:break-word}
+.fn-cell{border-right:1px solid var(--bdr);padding:8px;min-height:90px;position:relative;display:flex;flex-direction:column;overflow:visible;box-sizing:border-box}
+.fn-cell:last-child{border-right:none}
+.fn-cell.a1{border-top:2px solid var(--l1)}.fn-cell.a2{border-top:2px solid var(--l2)}
+.fn-cell.a3{border-top:2px solid var(--l3)}.fn-cell.a4{border-top:2px solid var(--l4)}.fn-cell.a5{border-top:2px solid var(--l5)}
+.fn-area{width:100%;flex:1 1 auto;min-height:75px;background:transparent;border:none;color:var(--tp);font-family:'Inter',sans-serif;font-size:11.5px;line-height:1.6;resize:vertical;overflow-y:auto;outline:none;padding:4px 6px;word-break:break-word;white-space:pre-wrap;box-sizing:border-box}
+.fn-area:focus{background:rgba(255,255,255,.03);border-radius:var(--r)}
+.fn-area::placeholder{color:var(--tm);font-size:10.5px}
+.fn-inh-row{display:grid;border-bottom:1px solid var(--bdr)}
+.fn-inh-cell{padding:8px 12px;font-size:12px;font-weight:700;border-right:1px solid var(--bdr)}
+@keyframes fiu{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:translateY(0)}}
+.sg{animation:fiu .35s ease both}
+.sg:nth-child(1){animation-delay:.04s}.sg:nth-child(2){animation-delay:.09s}.sg:nth-child(3){animation-delay:.15s}
+::-webkit-scrollbar{width:5px;height:5px}::-webkit-scrollbar-track{background:var(--bg)}::-webkit-scrollbar-thumb{background:#334155;border-radius:99px}::-webkit-scrollbar-thumb:hover{background:#475569}
+
+/* SECTION LEVEL BAR */
+.sec-lvbar{display:grid;background:var(--bg2);border-bottom:1px solid var(--bdr);user-select:none}
+.sec-lvlbl{display:flex;align-items:center;padding:6px 12px;font-size:9.5px;font-weight:700;text-transform:uppercase;color:#94a3b8;letter-spacing:.05em;border-right:1px solid var(--bdr)}
+.sec-lvbar .lvh{padding:6px 8px;text-align:center;font-weight:700;font-size:11.5px;border-right:1px solid var(--bdr);cursor:pointer;transition:background .15s;display:flex;align-items:center;justify-content:center}
+.sec-lvbar .lvh:last-child{border-right:none}
+.sec-lvbar .lvh:hover{background:rgba(255,255,255,.05)}
+
+/* MODE HOVER & MARKING STYLES (NO POPUPS) */
+body.mode-delete-row .db, body.mode-delete-row .fn-db{cursor:pointer!important}
+body.mode-delete-row .db:hover, body.mode-delete-row .fn-db:hover{outline:2px dashed #f87171!important;background:rgba(248,113,113,.08)!important}
+body.mode-add-row .db, body.mode-add-row .fn-db{cursor:pointer!important}
+body.mode-add-row .db:hover, body.mode-add-row .fn-db:hover{outline:2px dashed #4ade80!important;background:rgba(74,222,128,.08)!important}
+body.mode-delete-col .lc, body.mode-delete-col .fn-cell, body.mode-delete-col .sec-lvbar .lvh, body.mode-delete-col .lvh{cursor:pointer!important}
+body.mode-add-col .lc, body.mode-add-col .fn-cell, body.mode-add-col .sec-lvbar .lvh, body.mode-add-col .lvh{cursor:pointer!important}
+
+.col-hover-del{outline:2px dashed #f87171!important;background:rgba(248,113,113,.12)!important}
+.col-hover-add{outline:2px dashed #38bdf8!important;background:rgba(56,189,248,.12)!important}
+
+.row-marked-del{outline:3px solid #ef4444!important;background:rgba(239,68,68,.28)!important;box-shadow:0 0 18px rgba(239,68,68,.6)!important;transition:all .15s ease}
+.row-marked-add{outline:3px solid #22c55e!important;background:rgba(34,197,94,.28)!important;box-shadow:0 0 18px rgba(34,197,94,.6)!important;transition:all .15s ease}
+.col-marked-del{outline:3px solid #ef4444!important;background:rgba(239,68,68,.28)!important;box-shadow:0 0 18px rgba(239,68,68,.6)!important;transition:all .15s ease}
+.col-marked-add{outline:3px solid #38bdf8!important;background:rgba(56,189,248,.28)!important;box-shadow:0 0 18px rgba(56,189,248,.6)!important;transition:all .15s ease}
+</style>
+</head>
+<body>
+
+<!-- HEADER (title + subtitle only, no stats) -->
+<header>
+  <div class="eyebrow">&#x1F3DB;&#xFE0F; CENTRAL SYSTEM</div>
+  <h1>Data Science Roadmap &mdash; Central Function System</h1>
+  <p class="hsub">The master competency definition matrix across Technical, Domain Knowledge, and Soft Skills. Defines level progressions (L1&ndash;L5), core skill frameworks, and competency notes.</p>
+  <div style="margin-top:16px;display:flex;justify-content:center;gap:14px;flex-wrap:wrap;">
+    <a href="learning_dashboard.html" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#2563eb,#3b82f6);color:#ffffff;font-size:13px;font-weight:700;padding:10px 24px;border-radius:99px;box-shadow:0 4px 16px rgba(37,99,235,0.45);transition:all .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+      &#x1F680; Working System (My Work &amp; Learning Roadmap) &rarr;
+    </a>
+    <a href="information_dashboard.html" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#059669,#10b981);color:#ffffff;font-size:13px;font-weight:700;padding:10px 24px;border-radius:99px;box-shadow:0 4px 16px rgba(16,185,129,0.45);transition:all .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+      &#x1F4CA; Data Science Information System (Job Demand Intelligence) &rarr;
+    </a>
+    <a href="assessment_dashboard.html" style="text-decoration:none;display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#db2777,#ec4899);color:#ffffff;font-size:13px;font-weight:700;padding:10px 24px;border-radius:99px;box-shadow:0 4px 16px rgba(236,72,153,0.45);transition:all .2s;" onmouseover="this.style.transform='translateY(-2px)'" onmouseout="this.style.transform='none'">
+      &#x1F3AF; Data Science Assessment Preparation System &rarr;
+    </a>
+  </div>
+</header>
+
+<!-- SHARED TOOLBAR (always visible) -->
+<div class="toolbar">
+  <button class="tb-btn" id="btn-undo" onclick="undo()" title="Undo" disabled>&#x21B6; Back</button>
+  <button class="tb-btn" id="btn-redo" onclick="redo()" title="Redo" disabled>&#x21B7; Next</button>
+  <button class="tb-btn success" onclick="saveState()" title="Save to browser &amp; database simultaneously">&#x1F4BE; Save</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn success" id="btn-add-col" onclick="toggleMode('add-col')" title="Click to enter Add Column mode, then click a column">＋ Add Column</button>
+  <button class="tb-btn danger" onclick="openBatchDeleteColsModal()" title="Select one or multiple columns to delete">− Delete Column</button>
+  <div class="tb-sep"></div>
+  <button class="tb-btn success" id="btn-add-row" onclick="toggleMode('add-row')" title="Click to enter Add Row mode, then click a row">＋ Add Row</button>
+  <button class="tb-btn danger" onclick="openBatchDeleteRowsModal()" title="Select one or multiple rows to delete">− Delete Row</button>
+</div>
+
+<!-- SHARED FILTER BAR (always visible, works for both tabs) -->
+<div class="fbar">
+  <button class="fb on" id="ba" onclick="fsec('all')">All Sections</button>
+  <button class="fb" id="bt" onclick="fsec('tech')">&#x1F527; Technical</button>
+  <button class="fb" id="bd" onclick="fsec('domain')">&#x1F310; Domain Knowledge</button>
+  <button class="fb" id="bs" onclick="fsec('soft')">&#x1F5E3;&#xFE0F; Soft Skills</button>
+</div>
+
+<!-- SHARED MODE BANNER (visible on all tabs) -->
+<div class="mode-banner" id="mode-banner">
+  <span id="mode-text"></span>
+  <span class="mode-cancel" onclick="setMode('normal')">&#x2715; Cancel</span>
+</div>
+
+<!-- TAB BAR REMOVED PER USER REQUIREMENT (NAVIGATION BUTTONS MOVED TO HEADER) -->
+
+<!-- ===== PANE: MY WORK ===== -->
+<div class="tabpane" id="pane-work">
+
+<!-- STATS (only shown in My Work) -->
+<div class="hstats">
+  <!-- Row 1: type counts -->
+  <div class="hstats-row">
+    <div class="hsi" id="hsi-all" onclick="statFilter('type','all')" title="Show all">
+      <div class="hsn" id="st">&#x2014;</div><div class="hsl">Total</div>
+    </div>
+    <div class="hstats-divider"></div>
+    <div class="hsi" id="hsi-cert" onclick="statFilter('type','cert')" title="Filter: Certifications">
+      <div class="hsn" id="sc" style="background:linear-gradient(135deg,#93c5fd,#60a5fa);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">&#x2014;</div>
+      <div class="hsl">&#x1F535; Certifications</div>
+    </div>
+    <div class="hsi" id="hsi-proj" onclick="statFilter('type','proj')" title="Filter: Projects">
+      <div class="hsn" id="sp" style="background:linear-gradient(135deg,#fdba74,#fb923c);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">&#x2014;</div>
+      <div class="hsl">&#x1F7E0; Projects</div>
+    </div>
+    <div class="hsi" id="hsi-paper" onclick="statFilter('type','paper')" title="Filter: Papers">
+      <div class="hsn" id="sg2" style="background:linear-gradient(135deg,#86efac,#4ade80);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">&#x2014;</div>
+      <div class="hsl">&#x1F7E2; Papers</div>
+    </div>
+    <div class="hsi" id="hsi-other" onclick="statFilter('type','other')" title="Filter: Resources">
+      <div class="hsn" id="sr2" style="background:linear-gradient(135deg,#fca5a5,#f87171);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">&#x2014;</div>
+      <div class="hsl">&#x1F534; Resources</div>
+    </div>
+  </div>
+  <!-- Row 2: status counts -->
+  <div class="hstats-row">
+    <div class="hsi" id="hsi-done" onclick="statFilter('status','done')" title="Filter: Done">
+      <div class="hsn" id="sdn" style="background:linear-gradient(135deg,#22c55e,#4ade80);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">&#x2014;</div>
+      <div class="hsl">&#x1F7E2; Done</div>
+    </div>
+    <div class="hsi" id="hsi-progress" onclick="statFilter('status','progress')" title="Filter: In Progress">
+      <div class="hsn" id="spg" style="background:linear-gradient(135deg,#f59e0b,#fbbf24);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">&#x2014;</div>
+      <div class="hsl">&#x1F7E1; In Progress</div>
+    </div>
+    <div class="hsi" id="hsi-none" onclick="statFilter('status','none')" title="Filter: Not Started">
+      <div class="hsn" id="sno" style="background:linear-gradient(135deg,#6b7280,#9ca3af);-webkit-background-clip:text;-webkit-text-fill-color:transparent;background-clip:text">&#x2014;</div>
+      <div class="hsl">&#x26AA; Not Started</div>
+    </div>
+  </div>
+</div>
+
+<!-- LEGEND (single dot only) -->
+<div class="legend" style="margin-top:10px;padding-bottom:4px">
+  <div class="li" onclick="ftype('cert')"><div class="ld" style="background:var(--cc)"></div><span>Certification / Course</span></div>
+  <div class="li" onclick="ftype('proj')"><div class="ld" style="background:var(--pc)"></div><span>Project</span></div>
+  <div class="li" onclick="ftype('paper')"><div class="ld" style="background:var(--gc)"></div><span>Paper Study</span></div>
+  <div class="li" onclick="ftype('other')"><div class="ld" style="background:var(--rc)"></div><span>Other Resource</span></div>
+  <div class="li" onclick="ftype('all')"><div class="ld" style="background:var(--tm)"></div><span>Show All</span></div>
+</div>
+
+<!-- LEVEL BAR -->
+<div class="lvbar" id="lvbar"></div>
+
+<!-- ROADMAP -->
+<div class="rw" id="roadmap"></div>
+
+<div class="sbar"></div>
+
+</div><!-- end pane-work -->
+
+<!-- ===== PANE: FUNCTION ===== -->
+<div class="tabpane active" id="pane-func">
+
+<!-- Function Level Bar -->
+<div class="fn-lvbar" id="fn-lvbar"></div>
+
+<!-- Function Roadmap -->
+<div class="fn-wrap" id="fn-roadmap"></div>
+
+</div><!-- end pane-func -->
+
+<!-- ADD BLOCK DIALOG -->
+<div class="dialog-overlay" id="dlg">
+  <div class="dialog">
+    <h3 id="dlg-title">Add Block</h3>
+    <label>Block Text<input id="dlg-text" placeholder="e.g. Modular Conformal Package"/></label>
+    <label>Type<select id="dlg-type">
+      <option value="cert">&#x1F535; Certification / Course (Blue)</option>
+      <option value="proj">&#x1F7E0; Project (Orange)</option>
+      <option value="paper">&#x1F7E2; Paper Study (Green)</option>
+      <option value="other">&#x1F534; Other Resource (Red)</option>
+    </select></label>
+    <div class="dialog-btns">
+      <button class="d-btn cancel" onclick="closeDlg()">Cancel</button>
+      <button class="d-btn primary" id="dlg-confirm-btn" onclick="confirmDlg()">Add Block</button>
+    </div>
+  </div>
+</div>
+
+<!-- BATCH DELETE MODALS -->
+<div class="dialog-overlay" id="batch-cols-modal">
+  <div class="dialog" style="max-width:440px;">
+    <h3>Batch Delete Columns</h3>
+    <p style="font-size:11.5px;color:var(--ts);margin-bottom:10px;">Select multiple columns to delete simultaneously:</p>
+    <div id="batch-cols-list" style="display:flex;flex-direction:column;gap:6px;max-height:220px;overflow-y:auto;background:var(--bg);border:1px solid var(--bdr);border-radius:6px;padding:8px;margin-bottom:12px;"></div>
+    <div class="dialog-btns" style="display:flex;justify-content:space-between;align-items:center;">
+      <button class="tb-btn" onclick="toggleSelectAllCols()">Select All</button>
+      <div style="display:flex;gap:8px;">
+        <button class="d-btn cancel" onclick="closeBatchDeleteColsModal()">Cancel</button>
+        <button class="d-btn primary" style="background:#ef4444;" onclick="confirmBatchDeleteCols()">Delete Selected</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<div class="dialog-overlay" id="batch-rows-modal">
+  <div class="dialog" style="max-width:500px;">
+    <h3>Batch Delete Rows</h3>
+    <p style="font-size:11.5px;color:var(--ts);margin-bottom:10px;">Select multiple rows to delete simultaneously:</p>
+    <div id="batch-rows-list" style="display:flex;flex-direction:column;gap:6px;max-height:260px;overflow-y:auto;background:var(--bg);border:1px solid var(--bdr);border-radius:6px;padding:8px;margin-bottom:12px;"></div>
+    <div class="dialog-btns" style="display:flex;justify-content:space-between;align-items:center;">
+      <button class="tb-btn" onclick="toggleSelectAllRows()">Select All</button>
+      <div style="display:flex;gap:8px;">
+        <button class="d-btn cancel" onclick="closeBatchDeleteRowsModal()">Cancel</button>
+        <button class="d-btn primary" style="background:#ef4444;" onclick="confirmBatchDeleteRows()">Delete Selected</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// HELPERS
+// ============================================================
+function esc(s){return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;')}
+function uid(){return 'b'+(++S.counter)}
+
+// ============================================================
+// STATE
+// ============================================================
+// ============================================================
+// HISTORY (Undo/Redo)
+// ============================================================
+const H = { stack:[], idx:-1 };
+
+function pushHistory(){
+  // Snapshot sections, levels, AND funcDomain
+  const snap = JSON.parse(JSON.stringify({levels:S.levels, sections:S.sections, funcDomain:S.funcDomain}));
+  H.stack.splice(H.idx+1);  // discard redo history
+  H.stack.push(snap);
+  H.idx = H.stack.length-1;
+  refreshHistoryButtons();
+}
+
+function undo(){
+  if(H.idx<=0) return;
+  H.idx--;
+  const snap=H.stack[H.idx];
+  S.levels=JSON.parse(JSON.stringify(snap.levels));
+  S.sections=JSON.parse(JSON.stringify(snap.sections));
+  if(snap.funcDomain) S.funcDomain=JSON.parse(JSON.stringify(snap.funcDomain));
+  render(); refreshHistoryButtons();
+}
+
+function redo(){
+  if(H.idx>=H.stack.length-1) return;
+  H.idx++;
+  const snap=H.stack[H.idx];
+  S.levels=JSON.parse(JSON.stringify(snap.levels));
+  S.sections=JSON.parse(JSON.stringify(snap.sections));
+  if(snap.funcDomain) S.funcDomain=JSON.parse(JSON.stringify(snap.funcDomain));
+  render(); refreshHistoryButtons();
+}
+
+function refreshHistoryButtons(){
+  const bu=document.getElementById('btn-undo'); if(bu) bu.disabled=(H.idx<=0);
+  const br=document.getElementById('btn-redo'); if(br) br.disabled=(H.idx>=H.stack.length-1);
+}
+
+// ============================================================
+// SAVE / LOAD
+// ============================================================
+const SAVE_KEY='roadmap-dashboard-v1';
+
+async function saveToDatabaseServer(extraPayload = {}) {
+  try {
+    const payload = {
+      funcNotes: (typeof funcNotes !== 'undefined' ? funcNotes : null),
+      ...extraPayload
+    };
+    const res = await fetch('http://127.0.0.1:8765/api/save', {
+      method: 'POST',
+      headers: { 'Content-Type': 'application/json' },
+      body: JSON.stringify(payload)
+    });
+    if (res.ok) {
+      showToast('&#x2705; Saved to browser, SQLite database, SQL script, and Excel simultaneously!', '#22c55e');
+      return true;
+    }
+  } catch (e) {
+    showToast('&#x1F4BE; Saved to browser! (Start sync_server.py to auto-sync to SQLite &amp; Excel simultaneously)', '#60a5fa');
+  }
+  return false;
+}
+
+function saveState(){
+  try{
+    const data=JSON.stringify({levels:S.levels,sections:S.sections,counter:S.counter,funcDomain:S.funcDomain});
+    localStorage.setItem(SAVE_KEY,data);
+    try { localStorage.setItem('roadmap-dashboard-v1', data); } catch(e){}
+    try { localStorage.setItem('roadmap-dashboard-v2', data); } catch(e){}
+    saveFuncNotes();
+    saveToDatabaseServer({
+      centralData: {
+        levels: S.levels,
+        sections: S.sections,
+        funcDomain: S.funcDomain
+      },
+      funcNotes: (typeof funcNotes !== 'undefined' ? funcNotes : {})
+    });
+  }catch(err){
+    showToast('&#x26A0;&#xFE0F; Save failed: '+err.message,'#f87171');
+  }
+}
+
+// DELETE ROWS & COLUMNS IN DASHBOARD.HTML
+function openBatchDeleteColsModal() {
+  const levels = getLevels('domain', _activeTab);
+  const list = document.getElementById('batch-cols-list');
+  list.innerHTML = levels.map((lvl, idx) => `
+    <label style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;padding:4px 6px;border-radius:4px;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='none'">
+      <input type="checkbox" class="dash-batch-col-cb" data-idx="${idx}" />
+      <span style="font-weight:700;color:var(--cc);min-width:40px;">${esc(lvl)}</span>
+      <span style="color:var(--ts);font-size:11px;">(Column ${idx + 1})</span>
+    </label>
+  `).join('');
+  document.getElementById('batch-cols-modal').classList.add('show');
+}
+
+function closeBatchDeleteColsModal() {
+  document.getElementById('batch-cols-modal').classList.remove('show');
+}
+
+function toggleSelectAllCols() {
+  const cbs = document.querySelectorAll('.dash-batch-col-cb');
+  const allChecked = Array.from(cbs).every(cb => cb.checked);
+  cbs.forEach(cb => cb.checked = !allChecked);
+}
+
+function confirmBatchDeleteCols() {
+  const checked = Array.from(document.querySelectorAll('.dash-batch-col-cb:checked')).map(cb => parseInt(cb.dataset.idx));
+  if (checked.length === 0) {
+    alert('Please select at least one column to delete.');
+    return;
+  }
+  const countMsg = checked.length === 1 ? 'this column' : `${checked.length} selected columns`;
+  if (!confirm(`Are you sure you want to delete ${countMsg}?`)) return;
+
+  checked.sort((a, b) => b - a);
+  for (const idx of checked) {
+    if (_activeTab === 'func' || !S.funcDomain) {
+      if (S.levels.length > idx) S.levels.splice(idx, 1);
+      if (S.funcDomain && S.funcDomain.levels && S.funcDomain.levels.length > idx) S.funcDomain.levels.splice(idx, 1);
+    }
+    for (const sec of S.sections) {
+      if (sec.levels && sec.levels.length > idx) sec.levels.splice(idx, 1);
+      for (const row of sec.rows || []) {
+        if (row.cells && row.cells.length > idx) row.cells.splice(idx, 1);
+        if (row.levelNames && row.levelNames.length > idx) row.levelNames.splice(idx, 1);
+      }
+    }
+    if (S.funcDomain && S.funcDomain.rows) {
+      for (const row of S.funcDomain.rows) {
+        if (row.cells && row.cells.length > idx) row.cells.splice(idx, 1);
+        if (row.levelNames && row.levelNames.length > idx) row.levelNames.splice(idx, 1);
+      }
+    }
+  }
+
+  pushHistory();
+  render();
+  if (_activeTab === 'func') renderFuncTab();
+  saveState();
+  closeBatchDeleteColsModal();
+  showToast(`&#x2705; Deleted ${checked.length} column(s) successfully!`);
+}
+
+function openBatchDeleteRowsModal() {
+  const list = document.getElementById('batch-rows-list');
+  let html = '';
+  for (const sec of S.sections) {
+    html += `<div style="font-size:11px;font-weight:700;color:#93c5fd;margin-top:6px;border-bottom:1px solid rgba(255,255,255,0.06);padding-bottom:2px;">${sec.icon} ${esc(sec.title)}</div>`;
+    const rows = (sec.id === 'domain' && _activeTab === 'func' && S.funcDomain) ? S.funcDomain.rows : sec.rows;
+    for (const row of rows || []) {
+      if (row.type === 'inh') continue;
+      const label = (row.col1 + ' ' + (row.col2 || '')).trim() || row.id;
+      html += `
+        <label style="display:flex;align-items:center;gap:10px;font-size:12px;cursor:pointer;padding:4px 6px;border-radius:4px;" onmouseover="this.style.background='rgba(255,255,255,0.05)'" onmouseout="this.style.background='none'">
+          <input type="checkbox" class="dash-batch-row-cb" data-sec="${sec.id}" data-row="${row.id}" />
+          <span style="font-weight:600;color:#f1f5f9;flex:1;">${esc(label)}</span>
+        </label>
+      `;
+    }
+  }
+  list.innerHTML = html;
+  document.getElementById('batch-rows-modal').classList.add('show');
+}
+
+function closeBatchDeleteRowsModal() {
+  document.getElementById('batch-rows-modal').classList.remove('show');
+}
+
+function toggleSelectAllRows() {
+  const cbs = document.querySelectorAll('.dash-batch-row-cb');
+  const allChecked = Array.from(cbs).every(cb => cb.checked);
+  cbs.forEach(cb => cb.checked = !allChecked);
+}
+
+function confirmBatchDeleteRows() {
+  const checked = Array.from(document.querySelectorAll('.dash-batch-row-cb:checked')).map(cb => ({
+    secId: cb.dataset.sec,
+    rowId: cb.dataset.row
+  }));
+  if (checked.length === 0) {
+    alert('Please select at least one row to delete.');
+    return;
+  }
+  const countMsg = checked.length === 1 ? 'this row' : `${checked.length} selected rows`;
+  if (!confirm(`Are you sure you want to delete ${countMsg}?`)) return;
+
+  for (const { secId, rowId } of checked) {
+    const sec = S.sections.find(s => s.id === secId);
+    if (sec) {
+      const idx = sec.rows.findIndex(r => r.id === rowId);
+      if (idx !== -1) sec.rows.splice(idx, 1);
+    }
+    if (secId === 'domain' && S.funcDomain && S.funcDomain.rows) {
+      const idx = S.funcDomain.rows.findIndex(r => r.id === rowId);
+      if (idx !== -1) S.funcDomain.rows.splice(idx, 1);
+    }
+  }
+
+  pushHistory();
+  render();
+  if (_activeTab === 'func') renderFuncTab();
+  saveState();
+  closeBatchDeleteRowsModal();
+  showToast(`&#x2705; Deleted ${checked.length} row(s) successfully!`);
+}
+
+function loadSavedState(){
+  try{
+    let raw = localStorage.getItem(SAVE_KEY);
+    if(!raw) {
+      const priorKeys = ['roadmap-dashboard-v3', 'roadmap-dashboard-v2', 'roadmap-dashboard-v1', 'roadmap-dashboard'];
+      for(const k of priorKeys){
+        raw = localStorage.getItem(k);
+        if(raw) break;
+      }
+    }
+    if(!raw) return false;
+    const data=JSON.parse(raw);
+    if(data.levels) S.levels=data.levels;
+    if(data.sections) {
+      for(const sec of data.sections){
+        if(sec.rows){
+          sec.rows = sec.rows.filter(r => !r.id.startsWith('quant') && !r.id.startsWith('energy'));
+        }
+      }
+      S.sections=data.sections;
+    }
+    if(data.counter) S.counter=data.counter;
+    if(data.funcDomain) {
+      if(data.funcDomain.rows) {
+        data.funcDomain.rows = data.funcDomain.rows.filter(r => !r.id.startsWith('quant') && !r.id.startsWith('energy'));
+      }
+      S.funcDomain=data.funcDomain;
+    }
+    else initFuncDomain();
+    return true;
+  }catch(e){ return false; }
+}
+
+// Initialise S.funcDomain as a deep copy of the shared domain section rows & levels
+function initFuncDomain(){
+  const domSec = S.sections.find(s=>s.id==='domain');
+  S.funcDomain = {
+    levels: (domSec && domSec.levels) ? JSON.parse(JSON.stringify(domSec.levels)) : JSON.parse(JSON.stringify(S.levels)),
+    rows: domSec ? JSON.parse(JSON.stringify(domSec.rows)) : []
+  };
+}
+
+// Get the levels array for a section & tab: Domain Knowledge is tab-specific; Tech & Soft are shared
+function getLevels(secId, tab){
+  if(secId === 'domain' || secId === 'FUNC_DOMAIN'){
+    if(tab === 'func' || secId === 'FUNC_DOMAIN'){
+      if(!S.funcDomain) initFuncDomain();
+      if(!S.funcDomain.levels) S.funcDomain.levels = JSON.parse(JSON.stringify(S.levels));
+      return S.funcDomain.levels;
+    } else {
+      const domSec = S.sections.find(s=>s.id==='domain');
+      if(domSec){
+        if(!domSec.levels) domSec.levels = JSON.parse(JSON.stringify(S.levels));
+        return domSec.levels;
+      }
+    }
+  }
+  return S.levels;
+}
+
+function showToast(msg, col='#4ade80'){
+  let t=document.getElementById('toast');
+  if(!t){
+    t=document.createElement('div');
+    t.id='toast';
+    t.style.cssText='position:fixed;bottom:24px;left:50%;transform:translateX(-50%);background:#1e3a5f;border:1px solid;color:#f1f5f9;padding:10px 22px;border-radius:99px;font-size:12.5px;font-weight:600;z-index:400;transition:opacity .4s;pointer-events:none';
+    document.body.appendChild(t);
+  }
+  t.innerHTML=msg; t.style.borderColor=col; t.style.opacity='1';
+  clearTimeout(t._tid);
+  t._tid=setTimeout(()=>t.style.opacity='0',2500);
+}
+
+// ============================================================
+// STATE
+// ============================================================
+const S = {
+  counter: 500,
+  mode: 'normal',  // 'add-block' | 'delete-block' | 'delete-row'
+  pendingCell: null,  // {rowId, li} for add-block
+  levels: ['L1','L2','L3','L4','L5'],
+  activeSection: 'all',
+  activeType: 'all',
+  activeStatus: 'all',
+  funcDomain: null,   // independent Domain Knowledge state for Function tab (initialised on load)
+  sections: [
+    {
+      id:'tech', icon:'&#x1F527;', title:'Technical', collapsed:false,
+      rows:[
+        {id:'prog', col1:'Programming', col2:'',
+         levelNames:['Basic Scripting','Software Engineering','Modular Code/APIs','Agentic Coding','Autonomous Agents'],
+         cells:[
+           [{id:'b1',t:'proj',x:'Leetcode'},{id:'b2',t:'proj',x:'Statistics in Violin Learning'},{id:'b3',t:'proj',x:'Conformal Prediction in NBA Data'},{id:'b4',t:'proj',x:'Local Coverage in Conformal Prediction'},{id:'b5',t:'proj',x:'Corbin Carroll Project'},{id:'b6',t:'proj',x:'Personal Songlist Design'}],
+           [{id:'b7',t:'other',x:'Leetcode Practice'}],
+           [{id:'b8',t:'proj',x:'Modular Conformal Package (PyPI, OOP, pytest)'},{id:'b9',t:'cert',x:'Fast-API & Pydantic Masterclass (Course)'},{id:'b10',t:'other',x:'GitHub Actions CI/CD'}],
+           [{id:'b11',t:'proj',x:'Containerized Model Service (FastAPI + Docker)'},{id:'b12',t:'cert',x:'Docker & Containerization Essentials (Course)'},{id:'b13',t:'other',x:'Docker Hub & GitHub Container Registry'}],
+           [{id:'b14',t:'proj',x:'Async Multi-Agent Execution Engine'},{id:'b15',t:'other',x:'LangGraph / AutoGen repositories'}]
+         ]},
+        {id:'sql', col1:'SQL & Database', col2:'',
+         levelNames:['Basic CRUD/SELECT','Advanced SQL/ETL','NoSQL/Big Data','Vector Databases','Hybrid Graph/Vector'],
+         cells:[
+           [{id:'b16',t:'proj',x:'Leetcode'},{id:'b17',t:'proj',x:'Personal Songlist Design'}],
+           [{id:'b18',t:'cert',x:'LeetCode SQL 50 & DB Hard Problems'},{id:'b19',t:'other',x:'Mode Analytics SQL Tutorial'}],
+           [{id:'b20',t:'proj',x:'Hybrid Search Engine (SQL + Vector DB)'},{id:'b21',t:'cert',x:'Vector DB Fundamentals (Qdrant/ChromaDB/pgvector)'},{id:'b22',t:'other',x:'OpenAI / HF Embedding APIs'}],
+           [{id:'b23',t:'proj',x:'Production Analytics Data Mart (ELT)'},{id:'b24',t:'cert',x:'dbt Fundamentals (Course)'},{id:'b25',t:'other',x:'Snowflake / BigQuery Sandbox'}],
+           [{id:'b26',t:'proj',x:'In-Memory Time-Series Analytics Engine'},{id:'b27',t:'other',x:'DuckDB / PySpark'}]
+         ]},
+        {id:'stats', col1:'Stats & Modeling', col2:'',
+         levelNames:['Map Learning','Deep Learning','LLM/GenAI','Evaluation Engineering','Harness Engineering'],
+         cells:[
+           [{id:'b28',t:'proj',x:'Statistics in Violin Learning'},{id:'b29',t:'proj',x:'Conformal Prediction in NBA Data'},{id:'b30',t:'proj',x:'Local Coverage in Conformal Prediction'},{id:'b31',t:'proj',x:'Corbin Carroll Project'},{id:'b32',t:'proj',x:'Personal Songlist Design'}],
+           [{id:'b33',t:'cert',x:'Tabular ML Competitions (Kaggle)'},{id:'b34',t:'cert',x:'Andrew Ng ML Specialization (DeepLearning.AI)'},{id:'b35',t:'other',x:'Kaggle Datasets · Scikit-Learn · XGBoost'}],
+           [{id:'b36',t:'cert',x:'DeepLearning.AI NLP Specialization / HF Deep Learning'},{id:'b37',t:'proj',x:'Fine-Tuned Open-Weight Model (Llama-3/Qwen, PEFT/LoRA)'},{id:'b38',t:'other',x:'Google Colab Pro / RunPod + HF Transformers'}],
+           [{id:'b39',t:'paper',x:'Research Papers (Advanced ML)'}],
+           [{id:'b40',t:'paper',x:'Research Papers (Frontier Models)'}]
+         ]},
+        {id:'cloud', col1:'Cloud & Infra', col2:'',
+         levelNames:['Virtual Machines','Managed Services','Unified Platforms','System Design','Edge/Distributed AI'],
+         cells:[
+           [{id:'b41',t:'cert',x:'Hands-on Cloud & Linux Fundamentals (AWS EC2/SSH)'},{id:'b42',t:'other',x:'AWS Free Tier / GCP Free Credits'}],
+           [{id:'b43',t:'cert',x:'MLOps Specialization'}],
+           [{id:'b44',t:'cert',x:'Azure DP-100'}],
+           [{id:'b45',t:'cert',x:'AWS ML Engineer – Associate OR GCP Professional Data Engineer'},{id:'b46',t:'other',x:'AWS Skill Builder / GCP Skills Boost'}],
+           [{id:'b47',t:'proj',x:'Automated Infrastructure Provisioning (IaC)'},{id:'b48',t:'cert',x:'Terraform Basics for Cloud Engineers'},{id:'b49',t:'other',x:'HashiCorp Terraform CLI & AWS CloudFormation'}]
+         ]},
+        {id:'agent', col1:'Agent Orchestration', col2:'',
+         levelNames:['Simple Prompting','Context Engineering','Agent Loop Design','Deep Engineering','Agent Swarms'],
+         cells:[
+           [{id:'b50',t:'proj',x:'Personal Knowledge System (Phase 1)'}],
+           [{id:'b51',t:'cert',x:'Advanced RAG for LLMs'}],
+           [{id:'b52',t:'cert',x:'DeepLearning.AI: AI Agentic Design Patterns / Advanced RAG'},{id:'b53',t:'proj',x:'Automated Web & API Scraping Agent'},{id:'b54',t:'other',x:'LlamaIndex & LangChain docs'}],
+           [{id:'b55',t:'proj',x:'PKS 7-Dir Vault (master-orchestrator + sub-agents)'},{id:'b56',t:'paper',x:'DeepSeek-R1 / OpenAI o1 Papers'},{id:'b57',t:'other',x:'Obsidian REST API · OpenAI API · Graph-RAG'}],
+           [{id:'b58',t:'proj',x:'PKS Master Orchestrator + Sub-Agents (summary, concept, gap)'},{id:'b59',t:'paper',x:'Test-Time Compute Scaling & Reasoning RL (GRPO)'},{id:'b60',t:'other',x:'Obsidian REST API · OpenAI API · Graph-RAG'}]
+         ]}
+      ]
+    },
+    {
+      id:'domain', icon:'&#x1F310;', title:'Domain Knowledge', collapsed:false,
+      rows:[
+        {id:'aih', type:'inh', label:'AI Ecosystem', icon:'&#x1F916;', color:'#93c5fd', bg:'rgba(96,165,250,.06)'},
+        {id:'ai_str', col1:'', col2:'AI Ecosystem & Strategy',
+         levelNames:['Global Value Chain','Competitive Moats','Market Challenges','Regulatory & Compliance','Architectural Constraints'],
+         cells:[
+           [{id:'b61',t:'other',x:'Industry Research'}],
+           [{id:'b62',t:'other',x:'Industry Research'}],
+           [{id:'b63',t:'proj',x:'Automated Competitive Intelligence Engine → Obsidian KG'},{id:'b64',t:'other',x:'Obsidian REST API · SEC EDGAR · arXiv API'}],
+           [{id:'b65',t:'paper',x:'Enterprise AI Benchmarking & System Economics (MoE, DeepSeek-V3/R1)'}],
+           [{id:'b66',t:'proj',x:'Ecosystem Moat & Value Chain Strategy (CapEx vs ROI Report)'},{id:'b67',t:'other',x:'SEC EDGAR parser · arXiv API'}]
+         ]},
+        {id:'ai_imp', col1:'', col2:'Impact & Application',
+         levelNames:['GenAI Use-Case Mapping','User Impact & Psychology','Financial Value Streams','Change Management','Business Model Innovation'],
+         cells:[
+           [{id:'b68',t:'other',x:'GenAI Enterprise Use-Case Mapping'}],
+           [{id:'b69',t:'proj',x:'Obsidian KG Auto-Summarizer (concept_agent)'}],
+           [{id:'b70',t:'proj',x:'Domain LLM Evaluation Challenge (LLM-as-a-Judge)'},{id:'b71',t:'other',x:'HF evaluate library · OpenAI API'}],
+           [{id:'b72',t:'paper',x:'AI Alignment & Safety Governance (RLAIF, Constitutional AI, EU AI Act)'}],
+           [{id:'b73',t:'proj',x:'Enterprise Autonomous Agent Governance & Incident Response'},{id:'b74',t:'paper',x:'AI Alignment & Safety Governance (Risk Mitigation)'}]
+         ]},
+        {id:'autoh', type:'inh', label:'Automotive & Physical AI', icon:'&#x1F697;', color:'#fb923c', bg:'rgba(251,146,60,.06)'},
+        {id:'auto_dyn', col1:'', col2:'Industry Dynamics',
+         levelNames:['Global Value Chain','Competitive Moats','Market Challenges','Regulatory & Compliance','Market & Regulatory Constraints'],
+         cells:[
+           [{id:'b75',t:'other',x:'Industry Research'}],
+           [{id:'b76',t:'other',x:'Industry Research'}],
+           [{id:'b77',t:'proj',x:'AV Supply Chain Graph (Obsidian) — tier-1 suppliers, LiDAR/Radar/Camera'},{id:'b78',t:'other',x:'OEM financial reports & automotive market reports'}],
+           [{id:'b79',t:'proj',x:'AV Regulatory & Liability Framework Map'}],
+           [{id:'b80',t:'proj',x:'SDV Strategic Value Chain Analysis'}]
+         ]},
+        {id:'auto_mgmt', col1:'', col2:'Management & Org & Investment',
+         levelNames:['Execution','Management','Investment','Strategic Risk & Governance','Evolutionary Systemic Agility'],
+         cells:[
+           [{id:'b81',t:'other',x:'Automotive Product Lifecycle & APQP Fundamentals'}],
+           [{id:'b82',t:'cert',x:'CAPM – Certified Associate in Project Management'}],
+           [{id:'b83',t:'proj',x:'EV Battery & Autonomous Fleet ROI Model (5-yr cycles)'}],
+           [{id:'b84',t:'proj',x:'AV Robotaxi Unit Economics & Fleet Capex Model'}],
+           [{id:'b85',t:'proj',x:'Automotive Tech M&A & Joint Venture Valuation'}]
+         ]},
+        {id:'auto_ind', col1:'', col2:'Industrial Modeling',
+         levelNames:['KPIs & Metrics','Industry Modeling Patterns','Risk & Feature Logic','Systemic Scalability','Predictive Ecosystem'],
+         cells:[
+           [{id:'b86',t:'other',x:'Industry Research'}],
+           [{id:'b87',t:'other',x:'Industry Research'},{id:'b88',t:'paper',x:'Papers'}],
+           [{id:'b89',t:'cert',x:'NVIDIA Jetson AI & Robotics (Jetson Orin)'}],
+           [{id:'b90',t:'proj',x:'Autonomous Driving Perception Challenge (Waymo/NuScenes, 3D detection)'}],
+           [{id:'b91',t:'paper',x:'Spatial-Temporal & World Simulators (DiT, Sora, VLA robotics)'},{id:'b92',t:'other',x:'NuScenes/Waymo · NVIDIA Isaac Sim · PyTorch'}]
+         ]}
+      ]
+    },
+    {
+      id:'soft', icon:'&#x1F5E3;&#xFE0F;', title:'Soft Skills', collapsed:false,
+      rows:[
+        {id:'comm', col1:'Communication & Collaboration', col2:'',
+         levelNames:['Literal Clarity','Bilingual Translation & Synthesis','Subtext Decoding','Anticipatory Alignment','Anticipatory Value Negotiation'],
+         cells:[
+           [{id:'b130',t:'cert',x:'Business Writing & Technical Communication Essentials (Course)'},{id:'b131',t:'cert',x:'On Writing Well – William Zinsser (Book)'},{id:'b132',t:'other',x:'Grammarly / Hemingway Editor'}],
+           [{id:'b133',t:'cert',x:'&#x9EC3;&#x570B;&#x73CD;&#x300A;&#x89E3;&#x8B80;&#x8005;&#x300B; Reading Comprehension & Signal Extraction (Book)'}],
+           [{id:'b134',t:'cert',x:'&#x674E;&#x5D07;&#x5065;&#x300A;&#x85A9;&#x63D0;&#x723E;&#x7684;&#x5C0D;&#x8A71;&#x7DF4;&#x7FD2;&#x300B; Satir Conversation Practice (Book)'},{id:'b135',t:'cert',x:'&#x9673;&#x6155;&#x598A;&#x300A;&#x7528;&#x8AAA;&#x8A71;&#x6539;&#x8B8A;&#x4EBA;&#x8A2D;&#x300B; Positioning & Persona Verbal Training (Book)'},{id:'b136',t:'cert',x:'&#x6D2A;&#x9707;&#x5B87;&#x300A;&#x7CBE;&#x6578;&#x63D0;&#x554F;&#x300B; Precision Questioning (Book)'}],
+           [{id:'b137',t:'cert',x:'Toastmasters International – Visionary Communication Path'},{id:'b138',t:'cert',x:'Crucial Conversations – Kerry Patterson (Book)'}],
+           [{id:'b139',t:'proj',x:'Executive AI Alignment & Policy Blueprint (cross-dept AI governance)'},{id:'b140',t:'other',x:'HBR Leadership & Communication Case Studies'}]
+         ]},
+        {id:'pres', col1:'Presentation & Impact', col2:'',
+         levelNames:['Evidentiary Display','Insight-First Framing','Skepticism Defusion','High-Stakes Influence','Conceptual Reframing'],
+         cells:[
+           [{id:'b141',t:'cert',x:'Storytelling with Data – Cole Nussbaumer Knaflic (Course)'},{id:'b142',t:'other',x:'Canva / Figma / PowerPoint data slide templates'}],
+           [{id:'b143',t:'cert',x:'&#x8449;&#x4E19;&#x6210;&#x7684;&#x7C21;&#x5831;&#x8AB2; Presentation Class (Course)'},{id:'b144',t:'cert',x:'&#x5468;&#x9707;&#x5B87;&#x300A;&#x7528;&#x8072;&#x97F3;&#x7279;&#x8CEA;&#x300B; Voice Impact & Pitch (Course)'}],
+           [{id:'b145',t:'cert',x:'Toastmasters Pathways: Presentation Mastery (Level 4)'},{id:'b146',t:'proj',x:'Conference / Meetup Keynote (Conformal Prediction / Agentic Workflows)'}],
+           [{id:'b147',t:'proj',x:'PhD Thesis / Master\'s Project Defense (structure, slide-design, defense)'},{id:'b148',t:'other',x:'Mock defense panels with academic peers'}],
+           [{id:'b149',t:'proj',x:'Industry Keynote Speaker / Podcast Guest (AI/Data Science)'}]
+         ]},
+        {id:'proj_own', col1:'Project Ownership', col2:'',
+         levelNames:['Task Delivery','Milestone Breakdown','Ambiguity Structuring','Strategic Horizon Ownership','Systemic Transformation & Enterprise Design'],
+         cells:[
+           [{id:'b150',t:'cert',x:'Personal Productivity & Task Management System (Notion / Jira / Trello)'}],
+           [{id:'b151',t:'cert',x:'Agile Mindset & The Great Mental Models (Books)'},{id:'b152',t:'proj',x:'Personal Knowledge System Phase 1 (7-directory architecture)'}],
+           [{id:'b153',t:'cert',x:'CAPM – PMI (Certificate)'},{id:'b154',t:'proj',x:'End-to-End Data Science Project Lead (Corbin Carroll WAR / Industry Research)'}],
+           [{id:'b155',t:'proj',x:'Enterprise Knowledge Agent (Obsidian + Antigravity) — autonomous fallback loops, QA frameworks'},{id:'b156',t:'cert',x:'The Lean Startup – Eric Ries (Book)'}],
+           [{id:'b157',t:'proj',x:'Data & AI Strategy Roadmap for Organizations (multi-year technical & talent roadmap)'}]
+         ]}
+      ]
+    }
+  ]
+};
+
+// ============================================================
+// DRAG STATE
+// ============================================================
+let dragId = null;
+
+// ============================================================
+// RENDER
+// ============================================================
+function render(){
+  renderLevelBar();
+  renderRoadmap();
+  updateStats();
+  // Keep Function tab in sync if currently visible
+  if(_activeTab==='func') renderFuncTab();
+}
+
+function renderLevelBar(){
+  const lb = document.getElementById('lvbar');
+  if(lb) lb.style.display = 'none'; // Columns are now aligned per-section via sec-lvbar
+}
+
+function renderRoadmap(){
+  const rm = document.getElementById('roadmap');
+  rm.innerHTML = S.sections.map(renderSection).join('');
+  applyFilters();
+}
+
+function renderSection(sec){
+  const levels = getLevels(sec.id, 'work');
+  const n = levels.length;
+  const gc = `140px 120px repeat(${n},minmax(180px,1fr))`;
+
+  const secLvBar = `
+    <div class="sec-lvbar" style="grid-template-columns:${gc}">
+      <div class="sec-lvlbl" style="grid-column:1/3">Category / Sub-category</div>
+      ${levels.map((l, i) => {
+        const cls = 'lv' + Math.min(i+1, 5);
+        return `<div class="lvh ${cls}" data-sec="${sec.id}" data-li="${i}"
+          onclick="onColClick(event, '${sec.id}', ${i})"
+          onmouseenter="onColHover('${sec.id}', ${i})"
+          onmouseleave="onColUnhover()"
+          ondblclick="editLevelLabel(event, '${sec.id}', ${i})"
+          title="Click to add/delete in column mode &middot; Double-click to edit name">
+          <span class="lvn">${esc(l)}</span>
+        </div>`;
+      }).join('')}
+    </div>`;
+
+  const bodyHtml = sec.collapsed ? '' : `<div class="sbody">${secLvBar}${sec.rows.map((r,ri)=>renderRow(sec,r,ri,levels)).join('')}</div>`;
+  return `<div class="sg" data-s="${sec.id}" id="sg-${sec.id}">
+    <div class="sgh" onclick="togSec('${sec.id}')">
+      <span class="sgi">${sec.icon}</span>
+      <span class="sgt" ondblclick="editSecTitle(event,'${sec.id}')" style="cursor:text">${esc(sec.title)}</span>
+      <span class="sgm">${sec.rows.filter(r=>!r.type).length} rows &middot; ${levels.length} levels</span>
+      <span class="sgc">${sec.collapsed?'&#x25B6;':'&#x25BC;'}</span>
+    </div>${bodyHtml}
+  </div>`;
+}
+
+function renderRow(sec, row, ri, levels){
+  if(row.type === 'inh') return renderIndustryHeader(sec, row, ri, levels);
+  const n = levels.length;
+  const gc = `140px 120px repeat(${n},minmax(180px,1fr))`;
+  const accs = ['a1','a2','a3','a4','a5'];
+  const cells = levels.map((_,li)=>{
+    const lname = (row.levelNames||[])[li]||'';
+    const blocks = (row.cells||[])[li]||[];
+    const acc = accs[Math.min(li,4)];
+    return `<div class="lc ${acc}"
+      data-sec="${sec.id}" data-li="${li}"
+      ondragover="onDragOver(event)" ondragleave="onDragLeave(event)"
+      ondrop="onDrop(event,'${row.id}',${li})"
+      onclick="onCellClick(event,'${sec.id}','${row.id}',${li})"
+      onmouseenter="onColHover('${sec.id}', ${li})"
+      onmouseleave="onColUnhover()">
+      ${lname?`<div class="lname" ondblclick="editLevelName(event,'${sec.id}','${row.id}',${li})" title="Double-click to edit">${esc(lname)}</div>`:''}
+      ${blocks.map(b=>renderBlock(b,S.activeType)).join('')}
+      <button class="cell-add-btn" onclick="openAddBlockDlg(event,'${row.id}',${li})" title="Add block here">+</button>
+    </div>`;
+  }).join('');
+
+  const hasCol1 = !!(row.col1 && row.col1.trim());
+  const hasCol2 = !!(row.col2 && row.col2.trim());
+  let colHtml = '';
+  if(hasCol1 && hasCol2){
+    colHtml = `
+      <div class="cl clv" style="grid-column:1/2;position:relative"
+        ondblclick="editCol(event,'${sec.id}','${row.id}','col1')">
+        <span class="row-drag-handle" draggable="true"
+          ondragstart="onRowDragStart(event,'${sec.id}','${row.id}')"
+          ondragend="onRowDragEnd(event)"
+          onclick="event.stopPropagation()" title="Drag to reorder row">&#x22EE;</span>
+        ${esc(row.col1||'')}
+        <button class="row-del-btn" onclick="delRow(event,'${sec.id}',${ri})" title="Delete row">&#x2715;</button>
+      </div>
+      <div class="cl" style="grid-column:2/3" ondblclick="editCol(event,'${sec.id}','${row.id}','col2')">${esc(row.col2||'')}</div>`;
+  } else if(!hasCol1 && hasCol2){
+    colHtml = `
+      <div class="cl" style="grid-column:1/3;position:relative;text-align:left;padding:10px 14px;font-size:11px;font-weight:600"
+        ondblclick="editCol(event,'${sec.id}','${row.id}','col2')">
+        <span class="row-drag-handle" draggable="true"
+          ondragstart="onRowDragStart(event,'${sec.id}','${row.id}')"
+          ondragend="onRowDragEnd(event)"
+          onclick="event.stopPropagation()" title="Drag to reorder row">&#x22EE;</span>
+        ${esc(row.col2||'')}
+        <button class="row-del-btn" onclick="delRow(event,'${sec.id}',${ri})" title="Delete row">&#x2715;</button>
+      </div>`;
+  } else {
+    colHtml = `
+      <div class="cl" style="grid-column:1/3;position:relative;text-align:left;padding:10px 14px;font-size:11px;font-weight:600"
+        ondblclick="editCol(event,'${sec.id}','${row.id}','col1')">
+        <span class="row-drag-handle" draggable="true"
+          ondragstart="onRowDragStart(event,'${sec.id}','${row.id}')"
+          ondragend="onRowDragEnd(event)"
+          onclick="event.stopPropagation()" title="Drag to reorder row">&#x22EE;</span>
+        ${esc(row.col1||'')}
+        <button class="row-del-btn" onclick="delRow(event,'${sec.id}',${ri})" title="Delete row">&#x2715;</button>
+      </div>`;
+  }
+
+  return `<div class="db"
+    data-sec="${sec.id}" data-row="${row.id}"
+    onclick="onRowClick(event,'${sec.id}','${row.id}')"
+    ondragover="onRowDragOver(event)" ondragleave="onRowDragLeave(event)"
+    ondrop="onRowDrop(event,'${sec.id}','${row.id}')">
+    <div class="sr" style="grid-template-columns:${gc}">
+      ${colHtml}
+      ${cells}
+    </div>
+  </div>`;
+}
+
+function renderIndustryHeader(sec, row, ri, levels){
+  const n = levels.length;
+  const gc = `140px 120px repeat(${n},minmax(180px,1fr))`;
+  return `<div class="inh" style="grid-template-columns:${gc}">
+    <div class="inht" style="background:${row.bg};color:${row.color};grid-column:1/3" ondblclick="editInhLabel(event,'${sec.id}','${row.id}')">
+      ${row.icon} <span>${esc(row.label)}</span>
+      <button class="inht-del" onclick="delRow(event,'${sec.id}',${ri})" title="Delete industry group">&#x2715;</button>
+    </div>
+    <div style="grid-column:3/${n+3}"></div>
+  </div>`;
+}
+
+function renderBlock(b, activeType){
+  const cls = {cert:'pc',proj:'pp',paper:'pg',other:'pr'}[b.t]||'pc';
+  const hidden = (activeType !== 'all' && b.t !== activeType) ? ' hid' : '';
+  const st = b.s||'none';  // status: 'none' | 'progress' | 'done'
+  const statusTitle = {none:'Status: None (click to set In Progress)',progress:'Status: In Progress (click to set Done)',done:'Status: Done (click to clear)'}[st];
+  return `<div class="p ${cls}${hidden}"
+    id="blk-${b.id}" data-id="${b.id}" data-t="${b.t}" draggable="true"
+    ondragstart="onDragStart(event,'${b.id}')"
+    ondblclick="editBlock(event,'${b.id}')"
+    onclick="onBlockClick(event,'${b.id}')">
+    <span class="blk-txt">${esc(b.x)}</span>
+    <button class="blk-status" data-s="${st}" onclick="cycleStatus(event,'${b.id}')" title="${statusTitle}"></button>
+    <button class="blk-del" onclick="delBlock(event,'${b.id}')" title="Delete">&#xD7;</button>
+  </div>`;
+}
+
+function cycleStatus(e, bid){
+  e.stopPropagation();
+  const order = ['none','progress','done'];
+  const titles = {none:'Status: None (click to set In Progress)',progress:'Status: In Progress (click to set Done)',done:'Status: Done (click to clear)'};
+
+  // 1. Find clicked block's text + type, compute new status
+  let blockText = '';
+  let blockType = '';
+  let newStatus = '';
+  findBlock(bid, b=>{
+    blockText = b.x;
+    blockType = b.t;
+    const cur = b.s||'none';
+    newStatus = order[(order.indexOf(cur)+1)%order.length];
+  });
+  if(!newStatus) return;
+
+  // 2. Update ALL blocks in state that share the same text + type
+  for(const sec of S.sections){
+    for(const row of sec.rows){
+      if(!row.cells) continue;
+      for(const cell of row.cells){
+        for(const b of cell){
+          if(b.x===blockText && b.t===blockType) b.s=newStatus;
+        }
+      }
+    }
+  }
+
+  // 3. Update ALL matching DOM status buttons (no full re-render needed)
+  document.querySelectorAll('.p').forEach(p=>{
+    if(p.dataset.t!==blockType) return;
+    const txtEl=p.querySelector('.blk-txt');
+    if(txtEl && txtEl.textContent.trim()===blockText){
+      const btn=p.querySelector('.blk-status');
+      if(btn){ btn.dataset.s=newStatus; btn.title=titles[newStatus]; }
+    }
+  });
+
+  updateStats();
+}
+
+// ============================================================
+// DRAG & DROP
+// ============================================================
+function onDragStart(e, bid){
+  dragId = bid;
+  e.dataTransfer.effectAllowed = 'move';
+  setTimeout(()=>{const el=document.getElementById('blk-'+bid);if(el)el.classList.add('dragging')},0);
+}
+
+function onDragOver(e){
+  e.preventDefault();
+  e.currentTarget.classList.add('drop-target');
+}
+
+function onDragLeave(e){
+  e.currentTarget.classList.remove('drop-target');
+}
+
+function onDrop(e, targetRowId, targetLi){
+  e.preventDefault();
+  e.currentTarget.classList.remove('drop-target');
+  if(!dragId) return;
+  let moved = null;
+  for(const sec of S.sections){
+    for(const row of sec.rows){
+      if(!row.cells) continue;
+      for(let li=0;li<row.cells.length;li++){
+        const idx = row.cells[li].findIndex(b=>b.id===dragId);
+        if(idx!==-1){ moved=row.cells[li].splice(idx,1)[0]; break; }
+      }
+      if(moved) break;
+    }
+    if(moved) break;
+  }
+  if(!moved){dragId=null;return;}
+  for(const sec of S.sections){
+    for(const row of sec.rows){
+      if(row.id===targetRowId){
+        while(row.cells.length<=targetLi) row.cells.push([]);
+        row.cells[targetLi].push(moved);
+        break;
+      }
+    }
+  }
+  dragId=null;
+  pushHistory();  // after drop
+  render();
+}
+
+// ============================================================
+// INLINE EDIT
+// ============================================================
+function editLevelLabel(e, secId, li){
+  e.stopPropagation();
+  const el = e.currentTarget;
+  const span = el.querySelector('.lvn');
+  const cur = span ? span.textContent : el.textContent;
+  const inp = document.createElement('input');
+  inp.className='inline-edit';inp.style.width='90px';inp.style.fontSize='12px';inp.style.textAlign='center';
+  inp.value=cur;
+  if(span) span.replaceWith(inp); else { el.innerHTML=''; el.appendChild(inp); }
+  inp.focus(); inp.select();
+  let _saved=false;
+  function save(){
+    if(_saved) return; _saved=true;
+    const v = inp.value.trim() || cur;
+    if(secId === 'domain' || secId === 'FUNC_DOMAIN'){
+      const levels = getLevels('domain', _activeTab);
+      levels[li] = v;
+    } else {
+      S.levels[li] = v;
+    }
+    pushHistory();
+    render();
+    saveState();
+  }
+  inp.onblur=save; inp.onkeydown=e=>{if(e.key==='Enter')save();if(e.key==='Escape'){_saved=true;render();}};
+}
+
+function editBlock(e, bid){
+  e.stopPropagation();
+  let curText='', curType='cert';
+  findBlock(bid, b=>{ curText=b.x; curType=b.t; });
+  // Reuse the dialog as an Edit dialog
+  document.getElementById('dlg-title').textContent='Edit Block';
+  document.getElementById('dlg-confirm-btn').textContent='Save';
+  document.getElementById('dlg-text').value=curText;
+  document.getElementById('dlg-type').value=curType;
+  _pendingCell=null;
+  _editBid=bid;
+  document.getElementById('dlg').classList.add('show');
+  setTimeout(()=>document.getElementById('dlg-text').focus(),50);
+}
+let _editBid=null;
+
+function confirmDlg(){
+  if(_editBid!=null){
+    // Edit mode
+    const text=document.getElementById('dlg-text').value.trim();
+    const type=document.getElementById('dlg-type').value;
+    if(text){
+      findBlock(_editBid, b=>{ b.x=text; b.t=type; });
+      pushHistory();  // after change
+    }
+    _editBid=null;
+    closeDlg(); render();
+    saveState();
+  } else {
+    confirmAddBlock();
+  }
+}
+
+function editLevelName(e, secId, rowId, li){
+  e.stopPropagation();
+  const el=e.currentTarget; const cur=el.textContent;
+  const inp=document.createElement('input'); inp.className='lname-edit'; inp.value=cur;
+  el.replaceWith(inp); inp.focus(); inp.select();
+  let _saved=false;
+  function save(){
+    if(_saved) return; _saved=true;
+    const v=inp.value.trim() || cur;
+    if(secId === 'domain' || secId === 'FUNC_DOMAIN'){
+      if(_activeTab === 'func' || secId === 'FUNC_DOMAIN'){
+        if(!S.funcDomain) initFuncDomain();
+        const row = S.funcDomain.rows.find(r=>r.id===rowId);
+        if(row){ if(!row.levelNames) row.levelNames=[]; row.levelNames[li]=v; }
+      } else {
+        const sec = S.sections.find(s=>s.id==='domain');
+        if(sec){
+          const row = sec.rows.find(r=>r.id===rowId);
+          if(row){ if(!row.levelNames) row.levelNames=[]; row.levelNames[li]=v; }
+        }
+      }
+    } else {
+      findRow(secId,rowId,row=>{
+        if(!row.levelNames) row.levelNames=[];
+        row.levelNames[li]=v;
+      });
+    }
+    pushHistory();
+    render();
+    saveState();
+  }
+  inp.onblur=save; inp.onkeydown=e=>{if(e.key==='Enter')save();if(e.key==='Escape'){_saved=true;render();}};
+}
+
+function editCol(e, secId, rowId, field){
+  e.stopPropagation();
+  const el=e.currentTarget;
+  const cur=el.childNodes[0]?.textContent?.trim()||'';
+  const inp=document.createElement('input'); inp.className='inline-edit'; inp.value=cur; inp.style.writingMode='initial';
+  el.innerHTML=''; el.appendChild(inp); inp.focus(); inp.select();
+  let _saved=false;
+  function save(){
+    if(_saved) return; _saved=true;
+    const v=inp.value.trim() || cur;
+    if(secId === 'domain' || secId === 'FUNC_DOMAIN'){
+      if(_activeTab === 'func' || secId === 'FUNC_DOMAIN'){
+        if(!S.funcDomain) initFuncDomain();
+        const row = S.funcDomain.rows.find(r=>r.id===rowId);
+        if(row) row[field]=v;
+      } else {
+        const sec = S.sections.find(s=>s.id==='domain');
+        if(sec){
+          const row = sec.rows.find(r=>r.id===rowId);
+          if(row) row[field]=v;
+        }
+      }
+    } else {
+      findRow(secId,rowId,row=>row[field]=v);
+    }
+    pushHistory();
+    render();
+    saveState();
+  }
+  inp.onblur=save; inp.onkeydown=e=>{if(e.key==='Enter')save();if(e.key==='Escape'){_saved=true;render();}};
+}
+
+function editSecTitle(e, secId){
+  e.stopPropagation();
+  const el=e.currentTarget; const cur=el.textContent;
+  const inp=document.createElement('input'); inp.className='inline-edit'; inp.value=cur; inp.style.fontSize='14.5px';
+  el.replaceWith(inp); inp.focus(); inp.select();
+  let _saved=false;
+  function save(){
+    if(_saved) return; _saved=true;
+    const v=inp.value.trim();
+    const sec=S.sections.find(s=>s.id===secId);
+    if(sec&&v) sec.title=v;
+    pushHistory();
+    render();
+    saveState();
+  }
+  inp.onblur=save; inp.onkeydown=e=>{if(e.key==='Enter')save();if(e.key==='Escape'){_saved=true;render();}};
+}
+
+function editInhLabel(e, secId, rowId){
+  e.stopPropagation();
+  const span = e.currentTarget.querySelector('span');
+  const cur = span ? span.textContent : e.currentTarget.textContent;
+  const inp = document.createElement('input');
+  inp.className='inline-edit'; inp.value=cur; inp.style.background='transparent'; inp.style.border='1px solid rgba(255,255,255,.3)';
+  if(span) span.replaceWith(inp); else { e.currentTarget.innerHTML=''; e.currentTarget.appendChild(inp); }
+  inp.focus(); inp.select();
+  let _saved=false;
+  function save(){
+    if(_saved) return; _saved=true;
+    const v=inp.value.trim();
+    if(secId==='domain' || secId==='FUNC_DOMAIN'){
+      if(_activeTab==='func' || secId==='FUNC_DOMAIN'){
+        if(!S.funcDomain) initFuncDomain();
+        const row = S.funcDomain.rows.find(r=>r.id===rowId);
+        if(row && v) row.label = v;
+      } else {
+        const sec = S.sections.find(s=>s.id==='domain');
+        if(sec){
+          const row = sec.rows.find(r=>r.id===rowId);
+          if(row && v) row.label = v;
+        }
+      }
+    } else {
+      findRow(secId, rowId, row=>{ if(v) row.label = v; });
+    }
+    pushHistory();
+    render();
+    saveState();
+  }
+  inp.onblur=save; inp.onkeydown=e=>{if(e.key==='Enter')save();if(e.key==='Escape'){_saved=true;render();}};
+}
+
+// ============================================================
+// ADD / DELETE BLOCKS
+// ============================================================
+let _pendingCell = null;
+
+function openAddBlockDlg(e, rowId, li){
+  e.stopPropagation();
+  _pendingCell = {rowId, li};
+  _editBid = null;
+  document.getElementById('dlg-title').textContent='Add Block';
+  document.getElementById('dlg-confirm-btn').textContent='Add Block';
+  document.getElementById('dlg').classList.add('show');
+  document.getElementById('dlg-text').value='';
+  document.getElementById('dlg-text').focus();
+}
+
+function closeDlg(){
+  document.getElementById('dlg').classList.remove('show');
+  _pendingCell=null;
+}
+
+function confirmAddBlock(){
+  const text=document.getElementById('dlg-text').value.trim();
+  const type=document.getElementById('dlg-type').value;
+  if(!text||!_pendingCell){closeDlg();return;}
+  const nb={id:uid(),t:type,x:text};
+  const {rowId,li}=_pendingCell;
+  for(const sec of S.sections){
+    for(const row of sec.rows){
+      if(row.id===rowId){
+        while((row.cells||[]).length<=li) row.cells.push([]);
+        row.cells[li].push(nb);
+        break;
+      }
+    }
+  }
+  closeDlg();
+  pushHistory();  // after add
+  render();
+}
+document.addEventListener('keydown', e=>{
+  if(e.key==='Enter' && document.getElementById('dlg').classList.contains('show')) confirmDlg();
+  if(e.key==='Escape'){ closeDlg(); if(S.mode!=='normal') setMode('normal'); }
+});
+
+function delBlock(e, bid){
+  e.stopPropagation();
+  if(!confirm('Delete this block?')) return;
+  for(const sec of S.sections){
+    for(const row of sec.rows){
+      if(!row.cells) continue;
+      for(const cell of row.cells){
+        const idx=cell.findIndex(b=>b.id===bid);
+        if(idx!==-1){
+          cell.splice(idx,1);
+          pushHistory();  // after delete
+          render(); return;
+        }
+      }
+    }
+  }
+}
+
+function onBlockClick(e, bid){
+  if(S.mode==='delete-block'){e.stopPropagation();delBlock(e,bid);}
+}
+
+function onCellClick(e, secId, rowId, li){
+  if(S.mode==='add-block'){
+    openAddBlockDlg(e,rowId,li);
+    return;
+  }
+  if(S.mode==='delete-col' || S.mode==='add-col'){
+    onColClick(e, secId, li);
+    return;
+  }
+  if(S.mode==='delete-row' || S.mode==='add-row'){
+    onRowClick(e, secId, rowId);
+    return;
+  }
+}
+
+// ============================================================
+// INTERACTIVE ROW & COLUMN ACTIONS (NO POPUP PROMPTS)
+// ============================================================
+
+function onRowClick(e, secId, rowId){
+  if(S.mode==='delete-row'){
+    e.stopPropagation();
+    const rowEl = e.currentTarget.closest('.db, .fn-db') || e.currentTarget;
+    rowEl.classList.add('row-marked-del');
+    setTimeout(()=>{
+      executeDeleteRow(secId, rowId);
+      setMode('normal');
+    }, 180);
+    return;
+  }
+  if(S.mode==='add-row'){
+    e.stopPropagation();
+    const rowEl = e.currentTarget.closest('.db, .fn-db') || e.currentTarget;
+    rowEl.classList.add('row-marked-add');
+    setTimeout(()=>{
+      executeAddRow(secId, rowId);
+      setMode('normal');
+    }, 180);
+    return;
+  }
+}
+
+function onColClick(e, secId, li){
+  if(S.mode==='delete-col'){
+    e.stopPropagation();
+    markColumn(secId, li, 'col-marked-del');
+    setTimeout(()=>{
+      executeDeleteColumn(secId, li);
+      setMode('normal');
+    }, 180);
+    return;
+  }
+  if(S.mode==='add-col'){
+    e.stopPropagation();
+    markColumn(secId, li, 'col-marked-add');
+    setTimeout(()=>{
+      executeAddColumn(secId, li);
+      setMode('normal');
+    }, 180);
+    return;
+  }
+}
+
+let _lastHoverSec = null, _lastHoverLi = null;
+function onColHover(secId, li){
+  if(S.mode!=='delete-col' && S.mode!=='add-col') return;
+  if(_lastHoverSec===secId && _lastHoverLi===li) return;
+  _lastHoverSec=secId; _lastHoverLi=li;
+  const cls = (S.mode==='delete-col') ? 'col-hover-del' : 'col-hover-add';
+  const pane = (_activeTab==='func') ? document.getElementById('pane-func') : document.getElementById('pane-work');
+  if(!pane) return;
+  pane.querySelectorAll(`[data-sec="${secId}"][data-li="${li}"]`).forEach(el=>{
+    el.classList.add(cls);
+  });
+}
+
+function onColUnhover(){
+  _lastHoverSec=null; _lastHoverLi=null;
+  document.querySelectorAll('.col-hover-del, .col-hover-add').forEach(el=>{
+    el.classList.remove('col-hover-del', 'col-hover-add');
+  });
+}
+
+function markColumn(secId, li, cls){
+  const pane = (_activeTab==='func') ? document.getElementById('pane-func') : document.getElementById('pane-work');
+  if(!pane) return;
+  pane.querySelectorAll(`[data-sec="${secId}"][data-li="${li}"]`).forEach(el=>{
+    el.classList.add(cls);
+  });
+}
+
+function executeDeleteRow(secId, rowId){
+  const tab = _activeTab;
+  if(secId==='domain' || secId==='FUNC_DOMAIN'){
+    if(tab==='func' || secId==='FUNC_DOMAIN'){
+      if(!S.funcDomain) initFuncDomain();
+      const idx = S.funcDomain.rows.findIndex(r=>r.id===rowId);
+      if(idx!==-1) S.funcDomain.rows.splice(idx, 1);
+    } else {
+      const sec = S.sections.find(s=>s.id==='domain');
+      if(sec){
+        const idx = sec.rows.findIndex(r=>r.id===rowId);
+        if(idx!==-1) sec.rows.splice(idx, 1);
+      }
+    }
+  } else {
+    const sec = S.sections.find(s=>s.id===secId);
+    if(sec){
+      const idx = sec.rows.findIndex(r=>r.id===rowId);
+      if(idx!==-1) sec.rows.splice(idx, 1);
+    }
+  }
+  pushHistory();
+  render();
+  showToast('&#x1F5D1;&#xFE0F; Row deleted');
+}
+
+function executeAddRow(secId, rowId){
+  const tab = _activeTab;
+  const levels = getLevels(secId, tab);
+  const newRow = {
+    id: 'row'+uid(),
+    col1: 'New Row',
+    col2: '',
+    levelNames: levels.map((_, i)=>'Level '+(i+1)),
+    cells: levels.map(()=>[])
+  };
+
+  if(secId==='domain' || secId==='FUNC_DOMAIN'){
+    if(tab==='func' || secId==='FUNC_DOMAIN'){
+      if(!S.funcDomain) initFuncDomain();
+      const idx = S.funcDomain.rows.findIndex(r=>r.id===rowId);
+      if(idx!==-1) S.funcDomain.rows.splice(idx+1, 0, newRow);
+      else S.funcDomain.rows.push(newRow);
+    } else {
+      const sec = S.sections.find(s=>s.id==='domain');
+      if(sec){
+        const idx = sec.rows.findIndex(r=>r.id===rowId);
+        if(idx!==-1) sec.rows.splice(idx+1, 0, newRow);
+        else sec.rows.push(newRow);
+      }
+    }
+  } else {
+    const sec = S.sections.find(s=>s.id===secId);
+    if(sec){
+      const idx = sec.rows.findIndex(r=>r.id===rowId);
+      if(idx!==-1) sec.rows.splice(idx+1, 0, newRow);
+      else sec.rows.push(newRow);
+    }
+  }
+  pushHistory();
+  render();
+  saveState();
+  showToast('&#xFF0B; Row added');
+}
+
+function executeDeleteColumn(secId, li){
+  const tab = _activeTab;
+  if(secId==='domain' || secId==='FUNC_DOMAIN'){
+    if(tab==='func' || secId==='FUNC_DOMAIN'){
+      if(!S.funcDomain) initFuncDomain();
+      const levels = getLevels('domain', 'func');
+      if(levels.length<=1){ showToast('Cannot delete the only column', '#f87171'); return; }
+      levels.splice(li, 1);
+      for(const row of S.funcDomain.rows){
+        if(row.cells) row.cells.splice(li, 1);
+        if(row.levelNames) row.levelNames.splice(li, 1);
+      }
+    } else {
+      const domSec = S.sections.find(s=>s.id==='domain');
+      if(domSec){
+        const levels = getLevels('domain', 'work');
+        if(levels.length<=1){ showToast('Cannot delete the only column', '#f87171'); return; }
+        levels.splice(li, 1);
+        for(const row of domSec.rows){
+          if(row.cells) row.cells.splice(li, 1);
+          if(row.levelNames) row.levelNames.splice(li, 1);
+        }
+      }
+    }
+  } else {
+    if(S.levels.length<=1){ showToast('Cannot delete the only column', '#f87171'); return; }
+    S.levels.splice(li, 1);
+    for(const sec of S.sections){
+      if(sec.id==='domain' && sec.levels) continue;
+      for(const row of sec.rows){
+        if(row.cells) row.cells.splice(li, 1);
+        if(row.levelNames) row.levelNames.splice(li, 1);
+      }
+    }
+  }
+  pushHistory();
+  render();
+  saveState();
+  showToast('&#x1F5D1;&#xFE0F; Column deleted');
+}
+
+function executeAddColumn(secId, li){
+  const tab = _activeTab;
+  const insertIdx = (li!==undefined && li!==null && !isNaN(li)) ? li+1 : undefined;
+
+  if(secId==='domain' || secId==='FUNC_DOMAIN'){
+    if(tab==='func' || secId==='FUNC_DOMAIN'){
+      if(!S.funcDomain) initFuncDomain();
+      const levels = getLevels('domain', 'func');
+      const newName = 'L'+(levels.length+1);
+      const pos = (insertIdx!==undefined) ? insertIdx : levels.length;
+      levels.splice(pos, 0, newName);
+      for(const row of S.funcDomain.rows){
+        if(!row.cells) row.cells=[];
+        row.cells.splice(pos, 0, []);
+        if(!row.levelNames) row.levelNames=[];
+        row.levelNames.splice(pos, 0, '');
+      }
+    } else {
+      const domSec = S.sections.find(s=>s.id==='domain');
+      if(domSec){
+        const levels = getLevels('domain', 'work');
+        const newName = 'L'+(levels.length+1);
+        const pos = (insertIdx!==undefined) ? insertIdx : levels.length;
+        levels.splice(pos, 0, newName);
+        for(const row of domSec.rows){
+          if(!row.cells) row.cells=[];
+          row.cells.splice(pos, 0, []);
+          if(!row.levelNames) row.levelNames=[];
+          row.levelNames.splice(pos, 0, '');
+        }
+      }
+    }
+  } else {
+    const newName = 'L'+(S.levels.length+1);
+    const pos = (insertIdx!==undefined) ? insertIdx : S.levels.length;
+    S.levels.splice(pos, 0, newName);
+    for(const sec of S.sections){
+      if(sec.id==='domain' && sec.levels) continue;
+      for(const row of sec.rows){
+        if(!row.cells) row.cells=[];
+        row.cells.splice(pos, 0, []);
+        if(!row.levelNames) row.levelNames=[];
+        row.levelNames.splice(pos, 0, '');
+      }
+    }
+  }
+  pushHistory();
+  render();
+  saveState();
+  showToast('&#xFF0B; Column added');
+}
+
+function delRow(e, secId, ri){
+  e.stopPropagation();
+  const tab = _activeTab;
+  if(secId==='domain' || secId==='FUNC_DOMAIN'){
+    if(tab==='func' || secId==='FUNC_DOMAIN'){
+      if(!S.funcDomain) initFuncDomain();
+      const row = S.funcDomain.rows[ri];
+      if(!row) return;
+      const label = row.label || row.col1 || ('Row '+(ri+1));
+      if(!confirm('Delete row: "'+label+'"?')) return;
+      S.funcDomain.rows.splice(ri, 1);
+    } else {
+      const sec = S.sections.find(s=>s.id==='domain');
+      if(!sec) return;
+      const row = sec.rows[ri];
+      if(!row) return;
+      const label = row.label || row.col1 || ('Row '+(ri+1));
+      if(!confirm('Delete row: "'+label+'"?')) return;
+      sec.rows.splice(ri, 1);
+    }
+  } else {
+    const sec = S.sections.find(s=>s.id===secId);
+    if(!sec) return;
+    const row = sec.rows[ri];
+    if(!row) return;
+    const label = row.label || row.col1 || ('Row '+(ri+1));
+    if(!confirm('Delete row: "'+label+'"?')) return;
+    sec.rows.splice(ri, 1);
+  }
+  pushHistory();
+  render();
+  saveState();
+}
+
+// ============================================================
+// MODE SYSTEM
+// ============================================================
+function toggleMode(m){
+  setMode(S.mode===m ? 'normal' : m);
+}
+
+function setMode(m){
+  S.mode = m;
+  const banner = document.getElementById('mode-banner');
+  const text = document.getElementById('mode-text');
+  const msgs = {
+    'add-col': '👉 Click any column header or cell to insert a new column after it',
+    'delete-col': '👉 Click any column header or cell to delete that column',
+    'add-row': '👉 Click any row to insert a new row below it',
+    'delete-row': '👉 Click any row to delete it',
+    'add-block': '👉 Click any cell or the + button to add a block',
+    'delete-block': '👉 Click any block to delete it'
+  };
+  if(m==='normal'){
+    if(banner) banner.classList.remove('show');
+    document.body.className = document.body.className.replace(/\bmode-[^\s]+\b/g, '').trim();
+    onColUnhover();
+  } else {
+    if(text) text.textContent = msgs[m] || '';
+    if(banner) banner.classList.add('show');
+    document.body.className = document.body.className.replace(/\bmode-[^\s]+\b/g, '').trim() + ' mode-' + m;
+  }
+  ['add-col','delete-col','add-row','delete-row','add-block','delete-block'].forEach(id=>{
+    const el = document.getElementById('btn-'+id);
+    if(el) el.classList.toggle('active', S.mode===id);
+  });
+  document.body.style.cursor = (m!=='normal') ? 'crosshair' : '';
+}
+
+// ============================================================
+// SECTION COLLAPSE
+// ============================================================
+function togSec(secId){
+  const sec=S.sections.find(s=>s.id===secId);
+  if(sec) sec.collapsed=!sec.collapsed;
+  render();
+}
+
+// ============================================================
+// FILTERS
+// ============================================================
+function fsec(s){
+  S.activeSection=s;
+  ['ba','bt','bd','bs'].forEach(id=>document.getElementById(id)?.classList.remove('on'));
+  document.getElementById({all:'ba',tech:'bt',domain:'bd',soft:'bs'}[s])?.classList.add('on');
+  // Apply to My Work sections
+  document.querySelectorAll('.sg').forEach(g=>{
+    g.style.display=(s==='all'||g.dataset.s===s)?'':'none';
+  });
+  // Apply to Function sections (re-uses same data-s attribute)
+  document.querySelectorAll('.fn-sg').forEach(g=>{
+    g.style.display=(s==='all'||g.dataset.s===s)?'':'none';
+  });
+  updateStats();
+}
+
+function ftype(t){
+  S.activeType=t;
+  S.activeStatus='all';
+  applyVisibility();
+  updateStats();
+}
+
+function fstatus(st){
+  S.activeStatus=st;
+  S.activeType='all';
+  applyVisibility();
+  updateStats();
+}
+
+function statFilter(dim, val){
+  // Toggle off if already active
+  if(dim==='type'){
+    if(S.activeType===val && val!=='all'){ ftype('all'); }
+    else { ftype(val); }
+  } else {
+    if(S.activeStatus===val){ fstatus('all'); }
+    else { fstatus(val); }
+  }
+  // Update active highlight on stat items
+  updateStatHighlight();
+}
+
+function updateStatHighlight(){
+  const typeMap={all:'hsi-all',cert:'hsi-cert',proj:'hsi-proj',paper:'hsi-paper',other:'hsi-other'};
+  const statusMap={done:'hsi-done',progress:'hsi-progress',none:'hsi-none'};
+  Object.values(typeMap).concat(Object.values(statusMap)).forEach(id=>{
+    document.getElementById(id)?.classList.remove('active-filter');
+  });
+  if(S.activeType!=='all' && typeMap[S.activeType]) document.getElementById(typeMap[S.activeType])?.classList.add('active-filter');
+  if(S.activeStatus!=='all' && statusMap[S.activeStatus]) document.getElementById(statusMap[S.activeStatus])?.classList.add('active-filter');
+  if(S.activeType==='all' && S.activeStatus==='all') document.getElementById('hsi-all')?.classList.add('active-filter');
+}
+
+function applyVisibility(){
+  document.querySelectorAll('.p').forEach(p=>{
+    let hide = false;
+    if(S.activeType!=='all' && p.dataset.t!==S.activeType) hide=true;
+    if(!hide && S.activeStatus!=='all'){
+      const sb=p.querySelector('.blk-status');
+      const st=sb?sb.dataset.s:'none';
+      if(st!==S.activeStatus) hide=true;
+    }
+    p.classList.toggle('hid', hide);
+  });
+}
+
+function applyFilters(){
+  fsec(S.activeSection);
+  updateStatHighlight();
+}
+
+// ============================================================
+// STATS  (counts unique tasks by text+type key)
+// ============================================================
+function updateStats(){
+  // Deduplicate: same text + same type = one task
+  // Respect section filter (hidden .sg), ignore type/status filter for counting
+  const seenAll   = new Set();
+  const seenCert  = new Set();
+  const seenProj  = new Set();
+  const seenPaper = new Set();
+  const seenOther = new Set();
+  const seenDone  = new Set();
+  const seenProg  = new Set();
+  const seenNone  = new Set();
+
+  document.querySelectorAll('.sg').forEach(sg=>{
+    if(sg.style.display==='none') return;
+    sg.querySelectorAll('.p').forEach(p=>{
+      const t   = p.dataset.t;
+      const txt = (p.querySelector('.blk-txt')?.textContent||'').trim();
+      const key = t+'::'+txt;  // unique task identity
+      seenAll.add(key);
+      if(t==='cert')        seenCert.add(txt);
+      else if(t==='proj')   seenProj.add(txt);
+      else if(t==='paper')  seenPaper.add(txt);
+      else if(t==='other')  seenOther.add(txt);
+      // status — all copies are in sync so any copy works
+      const s = (p.querySelector('.blk-status')?.dataset.s)||'none';
+      if(s==='done')            seenDone.add(key);
+      else if(s==='progress')   seenProg.add(key);
+      else                      seenNone.add(key);
+    });
+  });
+
+  // ---- Now rebuild counts respecting combined filters ----
+  const seenFiltered = new Set();
+  const seenCert2=new Set(), seenProj2=new Set(), seenPaper2=new Set(), seenOther2=new Set();
+  const seenDone2=new Set(), seenProg2=new Set(), seenNone2=new Set();
+
+  document.querySelectorAll('.sg').forEach(sg=>{
+    if(sg.style.display==='none') return;
+    sg.querySelectorAll('.p').forEach(p=>{
+      const t  = p.dataset.t;
+      const txt= (p.querySelector('.blk-txt')?.textContent||'').trim();
+      const key= t+'::'+txt;
+      const s  = (p.querySelector('.blk-status')?.dataset.s)||'none';
+      const passType  = S.activeType==='all'   || t===S.activeType;
+      const passStatus= S.activeStatus==='all' || s===S.activeStatus;
+      // Total = intersection of all filters
+      if(passType && passStatus) seenFiltered.add(key);
+      // Type counts: filtered by status only
+      if(passStatus){
+        if(t==='cert')       seenCert2.add(txt);
+        else if(t==='proj')  seenProj2.add(txt);
+        else if(t==='paper') seenPaper2.add(txt);
+        else if(t==='other') seenOther2.add(txt);
+      }
+      // Status counts: filtered by type only
+      if(passType){
+        if(s==='done')          seenDone2.add(key);
+        else if(s==='progress') seenProg2.add(key);
+        else                    seenNone2.add(key);
+      }
+    });
+  });
+
+  [['st',seenFiltered.size],['sc',seenCert2.size],['sp',seenProj2.size],
+   ['sg2',seenPaper2.size],['sr2',seenOther2.size],
+   ['sdn',seenDone2.size],['spg',seenProg2.size],['sno',seenNone2.size]
+  ].forEach(([id,v])=>{ const el=document.getElementById(id); if(el)el.textContent=v; });
+
+  updateStatHighlight();
+}
+
+// ============================================================
+// FIND HELPERS
+// ============================================================
+function findBlock(bid, fn){
+  for(const sec of S.sections) for(const row of sec.rows) if(row.cells)
+    for(const cell of row.cells){ const b=cell.find(b=>b.id===bid); if(b){fn(b);return;} }
+}
+
+function findRow(secId, rowId, fn){
+  // Check shared sections first
+  const sec=S.sections.find(s=>s.id===secId);
+  if(sec){ const row=sec.rows.find(r=>r.id===rowId); if(row){fn(row);return;} }
+  // Also search funcDomain rows (Domain Knowledge — Function tab)
+  if(S.funcDomain){
+    const row=S.funcDomain.rows.find(r=>r.id===rowId);
+    if(row) fn(row);
+  }
+}
+
+// ============================================================
+// TAB SWITCHING
+// ============================================================
+let _activeTab = 'func';
+
+function switchTab(tab){
+  _activeTab = tab;
+  document.getElementById('pane-work')?.classList.toggle('active', tab==='work');
+  document.getElementById('pane-func')?.classList.toggle('active', tab==='func');
+  document.getElementById('tab-work')?.classList.toggle('active', tab==='work');
+  document.getElementById('tab-func')?.classList.toggle('active', tab==='func');
+  if(tab==='func') renderFuncTab();
+}
+
+// ============================================================
+// FUNCTION TAB — notes keyed by "rowId::levelIndex"
+// ============================================================
+const FUNC_KEY = 'roadmap-func-notes-v1';
+let funcNotes = {};  // { "rowId::li": "text content" }
+
+function loadFuncNotes(){
+  try{
+    const raw = localStorage.getItem(FUNC_KEY);
+    if(raw) funcNotes = JSON.parse(raw);
+  } catch(e){}
+}
+
+function saveFuncNotes(){
+  // Flush all visible textareas into funcNotes before saving
+  document.querySelectorAll('.fn-area').forEach(ta=>{
+    const key = ta.dataset.key;
+    if(key) funcNotes[key] = ta.value;
+  });
+  try{
+    localStorage.setItem(FUNC_KEY, JSON.stringify(funcNotes));
+    showToast('&#x2705; Function notes saved!');
+  } catch(e){
+    showToast('&#x26A0; Save failed: '+e.message,'#f87171');
+  }
+}
+
+function renderFuncLevelBar(){
+  const lb = document.getElementById('fn-lvbar');
+  if(lb) lb.style.display = 'none'; // Columns are aligned per-section via sec-lvbar
+}
+
+function renderFuncTab(){
+  renderFuncLevelBar();
+  const wrap = document.getElementById('fn-roadmap');
+  if(!wrap) return;
+  if(!S.funcDomain) initFuncDomain();
+  const accs = ['a1','a2','a3','a4','a5'];
+
+  wrap.innerHTML = S.sections.map(sec=>{
+    const isDomain = sec.id==='domain';
+    const secId    = isDomain ? 'FUNC_DOMAIN' : sec.id;
+    const rowsData = isDomain ? S.funcDomain.rows : sec.rows;
+    const levels   = getLevels(secId, 'func');
+    const n        = levels.length;
+    const gc       = '140px 120px repeat(' + n + ',minmax(180px,1fr))';
+
+    const fnSecLvBar = '<div class="sec-lvbar" style="grid-template-columns:'+gc+'">'
+      +'<div class="sec-lvlbl" style="grid-column:1/3">Category / Sub-category</div>'
+      +levels.map((l, i)=>{
+        const cls = 'lv' + Math.min(i+1, 5);
+        return '<div class="lvh '+cls+'" data-sec="'+secId+'" data-li="'+i+'"'
+          +' onclick="onColClick(event, \''+secId+'\', '+i+')"'
+          +' onmouseenter="onColHover(\''+secId+'\', '+i+')"'
+          +' onmouseleave="onColUnhover()"'
+          +' ondblclick="editLevelLabel(event, \''+secId+'\', '+i+')"'
+          +' title="Click to add/delete in column mode &middot; Double-click to edit name">'
+          +'<span class="lvn">'+esc(l)+'</span>'
+          +'</div>';
+      }).join('')
+      +'</div>';
+
+    const rows = rowsData.map((row,ri)=>{
+      if(row.type==='inh'){
+        return '<div class="fn-inh-row" style="grid-template-columns:'+gc+'"'
+          +' data-sec="'+secId+'" data-row="'+row.id+'"'
+          +' onclick="onRowClick(event,\''+secId+'\',\''+row.id+'\')">'
+          +'<div class="fn-inh-cell inht" style="background:'+row.bg+';color:'+row.color+';grid-column:1/3;cursor:text;display:flex;align-items:center;gap:6px;position:relative" ondblclick="editInhLabel(event,\''+secId+'\',\''+row.id+'\')" title="Double-click to edit sub-table name">'
+          +row.icon+' <span>'+esc(row.label)+'</span>'
+          +'<button class="inht-del" onclick="delRow(event,\''+secId+'\','+ri+')" title="Delete industry group">&#x2715;</button>'
+          +'</div>'
+          +'<div style="grid-column:3/'+(n+3)+'"></div>'
+          +'</div>';
+      }
+      const cells = levels.map((_,li)=>{
+        const key = row.id+'::'+li;
+        const val = funcNotes[key]||'';
+        const acc = accs[Math.min(li,4)];
+        const lname = (row.levelNames||[])[li]||'';
+        const ph = 'Notes for '+(levels[li]||'this level')+'...';
+        return '<div class="fn-cell '+acc+'"'
+          +' data-sec="'+secId+'" data-li="'+li+'"'
+          +' onclick="onCellClick(event,\''+secId+'\',\''+row.id+'\','+li+')"'
+          +' onmouseenter="onColHover(\''+secId+'\', '+li+')"'
+          +' onmouseleave="onColUnhover()">'
+          +(lname ? '<div class="lname" style="margin-bottom:4px" ondblclick="editLevelName(event,\''+secId+'\',\''+row.id+'\','+li+')">'+esc(lname)+'</div>' : '')
+          +'<textarea class="fn-area" data-key="'+key+'" placeholder="'+esc(ph)+'" oninput="autoResize(this); fnAutoSave(this)">'+esc(val)+'</textarea>'
+          +'</div>';
+      }).join('');
+
+      const hasCol1 = !!(row.col1 && row.col1.trim());
+      const hasCol2 = !!(row.col2 && row.col2.trim());
+      let colHtml = '';
+      if(hasCol1 && hasCol2){
+        colHtml = '<div class="fn-lbl" style="grid-column:1/2;position:relative;cursor:text" ondblclick="editCol(event,\''+secId+'\',\''+row.id+'\',\'col1\')">'
+          +'<span class="row-drag-handle" draggable="true" ondragstart="onRowDragStart(event,\''+secId+'\',\''+row.id+'\',event)" ondragend="onRowDragEnd(event)" onclick="event.stopPropagation()" title="Drag to reorder row" style="writing-mode:initial;position:absolute;top:6px;left:2px">&#x22EE;</span>'
+          +esc(row.col1||'')
+          +'<button class="row-del-btn" onclick="delRow(event,\''+secId+'\','+ri+')" title="Delete row">&#x2715;</button>'
+          +'</div>'
+          +'<div class="fn-lbl2" style="grid-column:2/3;writing-mode:initial;text-align:left;padding:8px 10px;font-size:10px;cursor:text" ondblclick="editCol(event,\''+secId+'\',\''+row.id+'\',\'col2\')">'+esc(row.col2||'')+'</div>';
+      } else if(!hasCol1 && hasCol2){
+        colHtml = '<div class="fn-lbl2" style="grid-column:1/3;position:relative;writing-mode:initial;text-align:left;padding:10px 14px;font-size:11px;font-weight:600;cursor:text" ondblclick="editCol(event,\''+secId+'\',\''+row.id+'\',\'col2\')">'
+          +'<span class="row-drag-handle" draggable="true" ondragstart="onRowDragStart(event,\''+secId+'\',\''+row.id+'\',event)" ondragend="onRowDragEnd(event)" onclick="event.stopPropagation()" title="Drag to reorder row" style="writing-mode:initial;position:absolute;top:6px;left:2px">&#x22EE;</span>'
+          +esc(row.col2||'')
+          +'<button class="row-del-btn" onclick="delRow(event,\''+secId+'\','+ri+')" title="Delete row">&#x2715;</button>'
+          +'</div>';
+      } else {
+        colHtml = '<div class="fn-lbl2" style="grid-column:1/3;position:relative;writing-mode:initial;text-align:left;padding:10px 14px;font-size:11px;font-weight:600;cursor:text" ondblclick="editCol(event,\''+secId+'\',\''+row.id+'\',\'col1\')">'
+          +'<span class="row-drag-handle" draggable="true" ondragstart="onRowDragStart(event,\''+secId+'\',\''+row.id+'\',event)" ondragend="onRowDragEnd(event)" onclick="event.stopPropagation()" title="Drag to reorder row" style="writing-mode:initial;position:absolute;top:6px;left:2px">&#x22EE;</span>'
+          +esc(row.col1||'')
+          +'<button class="row-del-btn" onclick="delRow(event,\''+secId+'\','+ri+')" title="Delete row">&#x2715;</button>'
+          +'</div>';
+      }
+
+      return '<div class="fn-db"'
+        +' data-sec="'+secId+'" data-row="'+row.id+'"'
+        +' onclick="onRowClick(event,\''+secId+'\',\''+row.id+'\')"'
+        +' ondragover="onRowDragOver(event)" ondragleave="onRowDragLeave(event)"'
+        +' ondrop="onRowDrop(event,\''+secId+'\',\''+row.id+'\')"><div class="fn-row" style="grid-template-columns:'+gc+'">'
+        +colHtml
+        +cells
+        +'</div></div>';
+    }).join('');
+
+    const badge = isDomain ? ' <span style="font-size:9px;color:var(--tm);font-weight:400;margin-left:6px" title="Domain Knowledge is independent per tab">&#x1F512; tab-specific</span>' : '';
+
+    return '<div class="fn-sg" data-s="'+sec.id+'">'
+      +'<div class="fn-sgh">'
+      +'<span class="sgi">'+sec.icon+'</span>'
+      +'<span class="sgt">'+esc(sec.title)+badge+'</span>'
+      +'<span class="sgm" style="margin-left:auto;font-size:11px;color:var(--tm)">'+rowsData.filter(r=>!r.type).length+' rows &middot; '+levels.length+' levels</span>'
+      +'</div>'
+      +fnSecLvBar
+      +rows
+      +'</div>';
+  }).join('');
+
+  setTimeout(()=>{
+    wrap.querySelectorAll('.fn-area').forEach(autoResize);
+  }, 20);
+}
+
+function autoResize(ta){
+  if(!ta) return;
+  ta.style.height = 'auto';
+  ta.style.height = Math.max(75, ta.scrollHeight) + 'px';
+}
+
+// Auto-save a single textarea on input (debounced per key)
+const _fnTimers = {};
+function fnAutoSave(ta){
+  const key = ta.dataset.key;
+  if(!key) return;
+  funcNotes[key] = ta.value;
+  clearTimeout(_fnTimers[key]);
+  _fnTimers[key] = setTimeout(()=>{
+    try{ localStorage.setItem(FUNC_KEY, JSON.stringify(funcNotes)); } catch(e){}
+  }, 800);
+}
+
+// ============================================================
+// ROW DRAG & DROP  (separate from block drag)
+// ============================================================
+let _dragRow = null;  // { secId, rowId }
+
+function onRowDragStart(e, secId, rowId){
+  _dragRow = {secId, rowId};
+  dragId = null;  // ensure block drag is cleared
+  e.dataTransfer.effectAllowed = 'move';
+  e.stopPropagation();
+}
+
+function onRowDragEnd(e){
+  _dragRow = null;
+  document.querySelectorAll('.db.row-drag-over,.fn-db.row-drag-over').forEach(el=>{
+    el.classList.remove('row-drag-over');
+  });
+}
+
+function onRowDragOver(e){
+  if(!_dragRow) return;  // only respond to row drags, not block drags
+  e.preventDefault();
+  e.stopPropagation();
+  e.currentTarget.classList.add('row-drag-over');
+}
+
+function onRowDragLeave(e){
+  e.currentTarget.classList.remove('row-drag-over');
+}
+
+function onRowDrop(e, secId, rowId){
+  e.stopPropagation();
+  if(!_dragRow) return;  // not a row drag
+  e.preventDefault();
+  e.currentTarget.classList.remove('row-drag-over');
+  if(_dragRow.rowId === rowId) { _dragRow=null; return; }  // dropped on itself
+
+  // Helper: get the rows array for a given secId
+  function getRows(sid){
+    if(sid==='FUNC_DOMAIN') return S.funcDomain ? S.funcDomain.rows : null;
+    const sec=S.sections.find(s=>s.id===sid); return sec ? sec.rows : null;
+  }
+
+  const fromRows = getRows(_dragRow.secId);
+  const toRows   = getRows(secId);
+  if(!fromRows||!toRows){ _dragRow=null; return; }
+
+  const fromIdx = fromRows.findIndex(r=>r.id===_dragRow.rowId);
+  const toIdx   = toRows.findIndex(r=>r.id===rowId);
+  if(fromIdx===-1||toIdx===-1){ _dragRow=null; return; }
+
+  const [movedRow] = fromRows.splice(fromIdx, 1);
+  const finalToIdx = toRows.findIndex(r=>r.id===rowId);
+  toRows.splice(finalToIdx, 0, movedRow);
+
+  _dragRow = null;
+  pushHistory();
+  render();
+}
+
+// ============================================================
+// INIT
+// ============================================================
+document.addEventListener('DOMContentLoaded', ()=>{
+  loadFuncNotes();
+  const loaded = loadSavedState();
+  if(!S.funcDomain) initFuncDomain();  // first-time setup if no save existed
+  render();
+  switchTab('func');
+  renderFuncTab();
+  pushHistory();  // seed undo history with initial state
+  if(loaded) showToast('&#x1F4C2; Central Function System loaded!');
+});
+
+</script>
+</body>
+</html>
