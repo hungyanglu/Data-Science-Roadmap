@@ -2,6 +2,8 @@
 
 An **AI-assisted** four-system interactive career intelligence and job-market analytics product for Data Science professionals. Designed and built with AI assistance, it connects a structured **5-tier (L1–L5) competency ontology** with **live European & global ATS job-market data**, **personal learning & work tracking**, and **job-specific application and interview preparation** — all synchronized in real time.
 
+**Live Demo (GitHub Pages):** https://hungyanglu.github.io/Data-Science-Roadmap/dashboard.html
+
 > **Public GitHub Privacy Notice:** All personal information (name, photo, contact details, resumes/cover letters, work experience, and personal project records) has already been removed from the files and pages published on GitHub. As a result, personal sections across the dashboards—including **My Work** (`my_work_data.json`), **Reference Documents** (`reference_docs_data.json`), and the **Candidate Profile / Resume & Cover Letter Generator** (`tab1_resume_engine.js` & `assessment_dashboard.html`)—intentionally start **blank** so you can enter your own information locally.
 
 ---
@@ -49,7 +51,7 @@ An **AI-assisted** four-system interactive career intelligence and job-market an
 ## Quick Start
 
 ### Option A: View Directly (Static / GitHub Pages)
-Open `index.html` (which redirects to `dashboard.html`) or open any of the four `.html` dashboards directly in a modern browser (Chrome, Edge, Firefox).
+Visit the live GitHub Pages site at https://hungyanglu.github.io/Data-Science-Roadmap/dashboard.html (or open `index.html` / any of the four `.html` dashboards directly in a modern browser such as Chrome, Edge, or Firefox).
 * Changes to learning statuses, profile inputs, and added positions automatically persist in browser storage (`localStorage` + `IndexedDB`) and sync across open tabs via `BroadcastChannel`.
 * Use the **Save DB JSON** button in `information_dashboard.html` to export an updated `positions_database.json` at any time.
 
