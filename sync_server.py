@@ -8,21 +8,346 @@ import json
 import datetime
 import threading
 import subprocess
+import base64
+import urllib.request
+import urllib.error
 from http.server import HTTPServer, BaseHTTPRequestHandler
 try:
     import sync_system
 except Exception as _sync_imp_err:
     sync_system = None
-    print(f"[INFO] sync_system optional import deferred ({_sync_imp_err}); /api/positions sync active.")
+    print(f"[INFO] sync_system optional import deferred ({_sync_imp_err}); JSON/HTML/GitHub sync active.")
 
 sys.stdout.reconfigure(encoding='utf-8')
 
 PORT = 8765
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 POSITIONS_DB_FILE = os.path.join(BASE_DIR, "positions_database.json")
+WORK_DATA_FILE = os.path.join(BASE_DIR, "my_work_data.json")
+LEARNING_DB_FILE = os.path.join(BASE_DIR, "learning_database.json")
+CENTRAL_DATA_FILE = os.path.join(BASE_DIR, "central_system_data.json")
+FUNC_NOTES_FILE = os.path.join(BASE_DIR, "func_notes.json")
+GITHUB_CONFIG_FILE = os.path.join(BASE_DIR, "github_sync_config.json")
+
 _POSITIONS_LOCK = threading.Lock()
+_WORKING_LOCK = threading.Lock()
 _REBUILD_LOCK = threading.Lock()
 _REBUILD_PENDING = False
+_WORKING_SYNC_LOCK = threading.Lock()
+_WORKING_SYNC_RUNNING = False
+_WORKING_SYNC_DIRTY = False
+_WORKING_SYNC_STATUS = {
+    "disk_status": "idle",
+    "rebuild_status": "idle",
+    "github_status": "idle",
+    "github_configured": False,
+    "last_saved_at": None,
+    "last_rebuilt_at": None,
+    "last_github_push_at": None,
+    "last_commit_sha": None,
+    "last_error": None,
+}
+
+
+def _atomic_write_json(path, obj):
+    tmp_path = path + ".tmp"
+    with open(tmp_path, "w", encoding="utf-8") as f:
+        json.dump(obj, f, ensure_ascii=False, indent=2)
+    os.replace(tmp_path, path)
+
+
+def _load_github_config():
+    cfg = {
+        "enabled": True,
+        "owner": "hungyanglu",
+        "repo": "Data-Science-Roadmap",
+        "branch": "main",
+        "token": os.environ.get("GITHUB_TOKEN", "").strip(),
+        "files_to_push": ["learning_dashboard.html", "my_work_data.json", "learning_database.json"],
+        "commit_message_prefix": "Auto-sync Working System (My Work & Learning Roadmap)",
+    }
+    if os.path.exists(GITHUB_CONFIG_FILE):
+        try:
+            with open(GITHUB_CONFIG_FILE, "r", encoding="utf-8") as f:
+                disk_cfg = json.load(f)
+            if isinstance(disk_cfg, dict):
+                for k, v in disk_cfg.items():
+                    if k == "token":
+                        tok = str(v or "").strip()
+                        if tok:
+                            cfg["token"] = tok
+                    elif v is not None:
+                        cfg[k] = v
+        except Exception as exc:
+            print(f"[GITHUB CONFIG WARN] Failed to parse github_sync_config.json: {exc}")
+    return cfg
+
+
+def _gh_api_request(url, token, method="GET", body=None, timeout=45):
+    headers = {
+        "Authorization": f"Bearer {token}",
+        "Accept": "application/vnd.github+json",
+        "X-GitHub-Api-Version": "2022-11-28",
+        "User-Agent": "DataScience-Roadmap-SyncServer",
+    }
+    data = None
+    if body is not None:
+        data = json.dumps(body).encode("utf-8")
+        headers["Content-Type"] = "application/json"
+    req = urllib.request.Request(url, data=data, headers=headers, method=method)
+    with urllib.request.urlopen(req, timeout=timeout) as resp:
+        raw = resp.read().decode("utf-8")
+        return json.loads(raw) if raw else {}
+
+
+def _push_files_to_github(cfg, source_label="Working System"):
+    token = (cfg.get("token") or "").strip()
+    if not cfg.get("enabled", True):
+        return {"pushed": False, "status": "disabled", "message": "GitHub sync disabled in config"}
+    if not token:
+        return {"pushed": False, "status": "token_missing", "message": "Add your GitHub token in github_sync_config.json"}
+
+    owner = cfg["owner"]
+    repo = cfg["repo"]
+    branch = cfg.get("branch") or "main"
+    api_base = f"https://api.github.com/repos/{owner}/{repo}"
+
+    # 1. Resolve branch head commit SHA (auto-detect default_branch if configured branch not found)
+    try:
+        ref_data = _gh_api_request(f"{api_base}/git/ref/heads/{branch}", token)
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            repo_meta = _gh_api_request(api_base, token)
+            branch = repo_meta.get("default_branch", "main")
+            ref_data = _gh_api_request(f"{api_base}/git/ref/heads/{branch}", token)
+        else:
+            raise
+
+    head_sha = ref_data["object"]["sha"]
+    commit_data = _gh_api_request(f"{api_base}/git/commits/{head_sha}", token)
+    base_tree_sha = commit_data["tree"]["sha"]
+
+    # 2. Upload each changed file as a base64 Git blob
+    tree_entries = []
+    pushed_names = []
+    for rel_path in cfg.get("files_to_push", []):
+        norm_rel = str(rel_path).replace("\\", "/").lstrip("/")
+        if norm_rel in ("github_sync_config.json", "reference_docs_data.json", "dashboard_actions.log"):
+            continue
+        abs_path = os.path.join(BASE_DIR, norm_rel)
+        if not os.path.exists(abs_path):
+            continue
+        with open(abs_path, "rb") as f:
+            b64_content = base64.b64encode(f.read()).decode("ascii")
+        blob = _gh_api_request(
+            f"{api_base}/git/blobs",
+            token,
+            method="POST",
+            body={"content": b64_content, "encoding": "base64"},
+            timeout=90,
+        )
+        tree_entries.append({
+            "path": norm_rel,
+            "mode": "100644",
+            "type": "blob",
+            "sha": blob["sha"],
+        })
+        pushed_names.append(norm_rel)
+
+    if not tree_entries:
+        return {"pushed": False, "status": "no_files", "message": "No target files found to push"}
+
+    # 3. Create new tree, commit, and fast-forward branch ref in ONE atomic GitHub commit
+    new_tree = _gh_api_request(
+        f"{api_base}/git/trees",
+        token,
+        method="POST",
+        body={"base_tree": base_tree_sha, "tree": tree_entries},
+    )
+    ts_str = datetime.datetime.now().strftime("%Y-%m-%d %H:%M:%S")
+    commit_msg = f"{cfg.get('commit_message_prefix', 'Auto-sync Working System')} ({ts_str})"
+    new_commit = _gh_api_request(
+        f"{api_base}/git/commits",
+        token,
+        method="POST",
+        body={"message": commit_msg, "tree": new_tree["sha"], "parents": [head_sha]},
+    )
+    _gh_api_request(
+        f"{api_base}/git/refs/heads/{branch}",
+        token,
+        method="PATCH",
+        body={"sha": new_commit["sha"], "force": False},
+    )
+    return {
+        "pushed": True,
+        "status": "synced",
+        "branch": branch,
+        "commit_sha": new_commit["sha"][:8],
+        "files": pushed_names,
+    }
+
+
+def _trigger_working_rebuild_and_github_sync(source_label="Working System"):
+    global _WORKING_SYNC_RUNNING, _WORKING_SYNC_DIRTY
+    with _WORKING_SYNC_LOCK:
+        _WORKING_SYNC_DIRTY = True
+        if _WORKING_SYNC_RUNNING:
+            return
+        _WORKING_SYNC_RUNNING = True
+
+    def _worker():
+        global _WORKING_SYNC_RUNNING, _WORKING_SYNC_DIRTY
+        while True:
+            with _WORKING_SYNC_LOCK:
+                if not _WORKING_SYNC_DIRTY:
+                    _WORKING_SYNC_RUNNING = False
+                    return
+                _WORKING_SYNC_DIRTY = False
+                _WORKING_SYNC_STATUS["rebuild_status"] = "rebuilding"
+                _WORKING_SYNC_STATUS["last_error"] = None
+
+            # 1. Rebuild learning_dashboard.html & gen_learning_dashboard.py from latest JSON files
+            try:
+                build_script = os.path.join(BASE_DIR, "build_working_system.py")
+                if os.path.exists(build_script):
+                    proc = subprocess.run(
+                        [sys.executable, build_script],
+                        cwd=BASE_DIR,
+                        capture_output=True,
+                        text=True,
+                        check=False,
+                    )
+                    if proc.returncode != 0:
+                        raise RuntimeError(f"build_working_system.py exited {proc.returncode}: {proc.stderr.strip()[:300]}")
+                now_iso = datetime.datetime.now().isoformat(timespec="seconds")
+                with _WORKING_SYNC_LOCK:
+                    _WORKING_SYNC_STATUS["rebuild_status"] = "done"
+                    _WORKING_SYNC_STATUS["last_rebuilt_at"] = now_iso
+                print(f"[WORKING REBUILD] Rebuilt learning_dashboard.html at {now_iso}")
+            except Exception as exc:
+                with _WORKING_SYNC_LOCK:
+                    _WORKING_SYNC_STATUS["rebuild_status"] = "error"
+                    _WORKING_SYNC_STATUS["last_error"] = str(exc)
+                print(f"[WORKING REBUILD ERROR] {exc}")
+                continue
+
+            # 2. Push updated files to GitHub automatically if configured
+            cfg = _load_github_config()
+            has_token = bool((cfg.get("token") or "").strip()) and bool(cfg.get("enabled", True))
+            with _WORKING_SYNC_LOCK:
+                _WORKING_SYNC_STATUS["github_configured"] = has_token
+                _WORKING_SYNC_STATUS["github_status"] = "pushing" if has_token else "token_missing"
+
+            if has_token:
+                try:
+                    gh_res = _push_files_to_github(cfg, source_label)
+                    now_gh = datetime.datetime.now().isoformat(timespec="seconds")
+                    with _WORKING_SYNC_LOCK:
+                        _WORKING_SYNC_STATUS["github_status"] = gh_res.get("status", "synced")
+                        if gh_res.get("pushed"):
+                            _WORKING_SYNC_STATUS["last_github_push_at"] = now_gh
+                            _WORKING_SYNC_STATUS["last_commit_sha"] = gh_res.get("commit_sha")
+                    print(f"[GITHUB SYNC] Pushed {gh_res.get('files')} to {cfg['owner']}/{cfg['repo']}@{gh_res.get('branch')} (commit {gh_res.get('commit_sha')})")
+                except Exception as exc:
+                    with _WORKING_SYNC_LOCK:
+                        _WORKING_SYNC_STATUS["github_status"] = "error"
+                        _WORKING_SYNC_STATUS["last_error"] = f"GitHub push failed: {exc}"
+                    print(f"[GITHUB SYNC ERROR] {exc}")
+
+    threading.Thread(target=_worker, daemon=True).start()
+
+
+def _save_working_data_to_disk(payload):
+    if not isinstance(payload, dict):
+        raise ValueError("Invalid JSON payload")
+
+    saved_files = []
+    counts = {}
+
+    with _WORKING_LOCK:
+        # 1. Save Central System data if present
+        if payload.get("centralData"):
+            _atomic_write_json(CENTRAL_DATA_FILE, payload["centralData"])
+            saved_files.append("central_system_data.json")
+
+        if payload.get("funcNotes"):
+            _atomic_write_json(FUNC_NOTES_FILE, payload["funcNotes"])
+            saved_files.append("func_notes.json")
+
+        # 2. Save My Work data (my_work_data.json)
+        work_data = payload.get("workData")
+        if isinstance(work_data, dict) and isinstance(work_data.get("sections"), list) and isinstance(work_data.get("levels"), list):
+            clean_work = {
+                "levels": work_data["levels"],
+                "sections": work_data["sections"],
+                "counter": work_data.get("counter", 600),
+            }
+            _atomic_write_json(WORK_DATA_FILE, clean_work)
+            saved_files.append("my_work_data.json")
+            counts["work_blocks"] = sum(
+                len(cell)
+                for sec in clean_work["sections"]
+                for row in sec.get("rows", [])
+                for cell in row.get("cells", [])
+            )
+
+        # 3. Save Learning Roadmap data (learning_database.json: concepts, categories, levels, subheaders, default_statuses)
+        learn_db_in = payload.get("learningDatabase")
+        statuses_in = payload.get("statuses")
+        if (isinstance(learn_db_in, dict) or isinstance(statuses_in, dict)) and os.path.exists(LEARNING_DB_FILE):
+            with open(LEARNING_DB_FILE, "r", encoding="utf-8") as f:
+                ldb = json.load(f)
+            if isinstance(learn_db_in, dict):
+                if isinstance(learn_db_in.get("categories"), list) and len(learn_db_in["categories"]) > 0:
+                    ldb["categories"] = learn_db_in["categories"]
+                if isinstance(learn_db_in.get("levels"), list) and len(learn_db_in["levels"]) > 0:
+                    ldb["levels"] = learn_db_in["levels"]
+                if isinstance(learn_db_in.get("subheaders"), dict):
+                    ldb["subheaders"] = learn_db_in["subheaders"]
+                if isinstance(learn_db_in.get("concepts"), list) and len(learn_db_in["concepts"]) > 0:
+                    ldb["concepts"] = learn_db_in["concepts"]
+                if isinstance(learn_db_in.get("default_statuses"), dict):
+                    ldb["default_statuses"] = learn_db_in["default_statuses"]
+            if isinstance(statuses_in, dict):
+                ldb["default_statuses"] = statuses_in
+            _atomic_write_json(LEARNING_DB_FILE, ldb)
+            saved_files.append("learning_database.json")
+            counts["concepts"] = len(ldb.get("concepts", []))
+            counts["statuses"] = len(ldb.get("default_statuses", {}))
+
+    # 4. Optional SQLite & Excel sync (never blocks JSON / HTML / GitHub sync)
+    sqlite_excel_synced = False
+    if sync_system is not None:
+        try:
+            sync_system.update_from_payload(payload)
+            sqlite_excel_synced = True
+        except Exception as exc:
+            print(f"[OPTIONAL SQLITE/EXCEL WARN] {exc}")
+
+    now_iso = datetime.datetime.now().isoformat(timespec="seconds")
+    cfg = _load_github_config()
+    gh_configured = bool((cfg.get("token") or "").strip()) and bool(cfg.get("enabled", True))
+    with _WORKING_SYNC_LOCK:
+        _WORKING_SYNC_STATUS["disk_status"] = "saved"
+        _WORKING_SYNC_STATUS["last_saved_at"] = now_iso
+        _WORKING_SYNC_STATUS["github_configured"] = gh_configured
+        if not gh_configured:
+            _WORKING_SYNC_STATUS["github_status"] = "token_missing"
+
+    # 5. Trigger background HTML rebuild + GitHub push if My Work or Learning Roadmap changed
+    if "my_work_data.json" in saved_files or "learning_database.json" in saved_files:
+        _trigger_working_rebuild_and_github_sync(payload.get("source", "Working System"))
+
+    return {
+        "success": True,
+        "saved_files": saved_files,
+        "counts": counts,
+        "sqlite_excel_synced": sqlite_excel_synced,
+        "rebuild_queued": ("my_work_data.json" in saved_files or "learning_database.json" in saved_files),
+        "github_configured": gh_configured,
+        "github_repo": f"{cfg.get('owner')}/{cfg.get('repo')}",
+        "saved_at": now_iso,
+    }
 
 
 def _load_positions_db():
@@ -165,15 +490,31 @@ class SyncHandler(BaseHTTPRequestHandler):
                 pos_cnt = len(_load_positions_db().get("positions", []))
             except Exception:
                 pos_cnt = 0
+            cfg = _load_github_config()
+            with _WORKING_SYNC_LOCK:
+                sync_state = dict(_WORKING_SYNC_STATUS)
+                sync_state["github_configured"] = bool((cfg.get("token") or "").strip()) and bool(cfg.get("enabled", True))
             resp = {
                 "status": "online",
                 "database": "roadmap_system.db",
                 "excel": "roadmap_system.xlsx",
                 "positions_file": "positions_database.json",
                 "positions_count": pos_cnt,
-                "port": PORT
+                "port": PORT,
+                "working_sync": sync_state,
             }
             self.wfile.write(json.dumps(resp).encode("utf-8"))
+        elif parsed.path == "/api/working_sync_status":
+            self.send_response(200)
+            self.send_header("Content-Type", "application/json; charset=utf-8")
+            self._send_cors_headers()
+            self.end_headers()
+            cfg = _load_github_config()
+            with _WORKING_SYNC_LOCK:
+                sync_state = dict(_WORKING_SYNC_STATUS)
+                sync_state["github_configured"] = bool((cfg.get("token") or "").strip()) and bool(cfg.get("enabled", True))
+                sync_state["github_repo"] = f"{cfg.get('owner')}/{cfg.get('repo')}"
+            self.wfile.write(json.dumps({"success": True, **sync_state}).encode("utf-8"))
         elif parsed.path == "/api/positions":
             try:
                 with _POSITIONS_LOCK:
@@ -283,15 +624,13 @@ class SyncHandler(BaseHTTPRequestHandler):
             body = self.rfile.read(content_length).decode("utf-8")
             try:
                 payload = json.loads(body)
-                if sync_system is None:
-                    raise RuntimeError("sync_system unavailable (missing optional dependency such as openpyxl)")
-                result = sync_system.update_from_payload(payload)
+                result = _save_working_data_to_disk(payload)
                 self.send_response(200)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
                 self._send_cors_headers()
                 self.end_headers()
                 self.wfile.write(json.dumps(result).encode("utf-8"))
-                print(f"[SAVE] Successfully synchronized: {result.get('counts', {})}")
+                print(f"[SAVE] Persisted {result.get('saved_files')} | counts={result.get('counts')} | github_configured={result.get('github_configured')}")
             except Exception as e:
                 self.send_response(500)
                 self.send_header("Content-Type", "application/json; charset=utf-8")
@@ -299,6 +638,7 @@ class SyncHandler(BaseHTTPRequestHandler):
                 self.end_headers()
                 err_resp = {"success": False, "error": str(e)}
                 self.wfile.write(json.dumps(err_resp).encode("utf-8"))
+                print(f"[SAVE ERROR] {e}")
         elif self.path == "/api/parse_file":
             content_length = int(self.headers.get("Content-Length", 0))
             body = self.rfile.read(content_length).decode("utf-8")

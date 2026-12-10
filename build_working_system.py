@@ -1479,6 +1479,13 @@ body.highlighting .concept-block.hl-extended {
       <div class="work-stat-item" id="wsi-status-none" onclick="filterWorkStat('status','none')" title="Filter by Planned">
         <span class="work-stat-num" id="wss-none" style="color:#6b7280">0</span> &#x26AA; Planned
       </div>
+      <div class="tb-sep"></div>
+      <div id="work-ats-demand-bar" style="display:inline-flex;align-items:center;gap:12px;background:rgba(56,189,248,0.1);border:1px solid rgba(56,189,248,0.32);border-radius:8px;padding:4px 12px;font-size:11.5px;color:#e2e8f0;flex-wrap:wrap;" title="Aggregated ATS Market Demand across currently filtered My Work items (deduplicated positions)">
+        <span style="font-size:10.5px;font-weight:700;color:#93c5fd;text-transform:uppercase;letter-spacing:.03em;">&#x1F4CA; ATS Market Demand:</span>
+        <span>Positions: <strong id="work-ats-posts" style="color:#38bdf8;">0 posts</strong></span>
+        <span>Proportion: <strong id="work-ats-prop" style="color:#93c5fd;">0%</strong></span>
+        <span>Avg Salary: <strong id="work-ats-sal" style="color:#4ade80;">&mdash;</strong></span>
+      </div>
     </div>
   </div>
 
@@ -2506,6 +2513,7 @@ function saveCustomConceptsState() {
   idbSet(LEARN_CUSTOM_CONCEPTS_DELTA_KEY, delta);
   idbSet('DS_LEARN_CONCEPTS_META', (DATABASE.concepts || []).map(c => ({ id: c.id, name: c.name, category: c.category, level: c.level })));
   broadcastSystemEvent('LEARN_CONCEPTS_UPDATED');
+  scheduleWorkingAutoSave('Learning Roadmap');
 }
 
 
@@ -2532,13 +2540,68 @@ function switchSystemTab(tab) {
 }
 
 // ============================================================
-// REAL-TIME DUAL SAVE TO SQLITE & EXCEL (Requirement 5)
+// REAL-TIME DUAL SAVE TO LOCAL DISK, HTML REBUILD & GITHUB SYNC
 // ============================================================
-async function saveToDatabaseServer(extraPayload = {}) {
+let _workingBootComplete = false;
+let _workingAutoSaveTimer = null;
+let _workingOfflineWarned = false;
+let _ghPollTimer = null;
+
+function scheduleWorkingAutoSave(sourceLabel = 'Working System') {
+  if (!_workingBootComplete) return;
+  if (_workingAutoSaveTimer) clearTimeout(_workingAutoSaveTimer);
+  _workingAutoSaveTimer = setTimeout(() => {
+    _workingAutoSaveTimer = null;
+    saveToDatabaseServer({ source: sourceLabel }, { silent: true });
+  }, 850);
+}
+
+function _pollGithubSyncCompletion(expectedSavedAt) {
+  if (_ghPollTimer) clearTimeout(_ghPollTimer);
+  let attempts = 0;
+  const check = async () => {
+    attempts++;
+    try {
+      const r = await fetch('http://127.0.0.1:8765/api/working_sync_status');
+      if (r.ok) {
+        const st = await r.json();
+        if (st.github_status === 'synced') {
+          showToast(`&#x2705; Local files &amp; GitHub updated! (commit ${st.last_commit_sha || 'ok'})`, '#22c55e');
+          return;
+        }
+        if (st.github_status === 'error') {
+          showToast(`&#x26A0;&#xFE0F; Saved locally, but GitHub sync failed: ${st.last_error || 'check token'}`, '#f59e0b');
+          return;
+        }
+        if (st.github_status === 'token_missing') {
+          return;
+        }
+      }
+    } catch (e) { return; }
+    if (attempts < 30) {
+      _ghPollTimer = setTimeout(check, 1500);
+    }
+  };
+  _ghPollTimer = setTimeout(check, 1800);
+}
+
+async function saveToDatabaseServer(extraPayload = {}, options = {}) {
+  if (_workingAutoSaveTimer) {
+    clearTimeout(_workingAutoSaveTimer);
+    _workingAutoSaveTimer = null;
+  }
+  const silent = !!(options && options.silent);
   try {
     const payload = {
-      workData: S_WORK,
-      statuses: STATUSES,
+      workData: S_WORK ? { levels: S_WORK.levels, sections: S_WORK.sections, counter: S_WORK.counter } : null,
+      statuses: STATUSES || {},
+      learningDatabase: DATABASE ? {
+        categories: DATABASE.categories || [],
+        levels: DATABASE.levels || [],
+        subheaders: DATABASE.subheaders || {},
+        concepts: DATABASE.concepts || [],
+        default_statuses: STATUSES || {}
+      } : null,
       ...extraPayload
     };
     const res = await fetch('http://127.0.0.1:8765/api/save', {
@@ -2547,11 +2610,21 @@ async function saveToDatabaseServer(extraPayload = {}) {
       body: JSON.stringify(payload)
     });
     if (res.ok) {
-      showToast('&#x2705; Saved to browser, SQLite database, SQL script, and Excel simultaneously!', '#22c55e');
+      _workingOfflineWarned = false;
+      const data = await res.json().catch(() => ({}));
+      if (data && data.github_configured) {
+        showToast('&#x2601;&#xFE0F; Saved locally — rebuilding HTML &amp; syncing to GitHub...', '#38bdf8');
+        _pollGithubSyncCompletion(data.saved_at);
+      } else {
+        showToast('&#x2705; Saved to local files &amp; rebuilding HTML! (Add token in github_sync_config.json for GitHub auto-push)', '#22c55e');
+      }
       return true;
     }
   } catch (e) {
-    showToast('&#x1F4BE; Saved to browser! (Start sync_server.py to auto-sync to SQLite &amp; Excel simultaneously)', '#60a5fa');
+    if (!silent || !_workingOfflineWarned) {
+      _workingOfflineWarned = true;
+      showToast('&#x1F4BE; Saved to browser! (Run start_sync_server.bat to auto-sync to local files &amp; GitHub)', '#60a5fa');
+    }
   }
   return false;
 }
@@ -2628,6 +2701,11 @@ function pushWorkHistory() {
   H_WORK.idx = H_WORK.stack.length - 1;
   const bu = document.getElementById('work-btn-undo'); if (bu) bu.disabled = (H_WORK.idx <= 0);
   const br = document.getElementById('work-btn-redo'); if (br) br.disabled = (H_WORK.idx >= H_WORK.stack.length - 1);
+  if (_workingBootComplete) {
+    try { localStorage.setItem(WORK_SAVE_KEY, JSON.stringify(S_WORK)); } catch (e) {}
+    syncWorkingSummaryToSharedStorage();
+    scheduleWorkingAutoSave('My Work');
+  }
 }
 
 function undoWork() {
@@ -2637,6 +2715,9 @@ function undoWork() {
   S_WORK.levels = JSON.parse(JSON.stringify(snap.levels));
   S_WORK.sections = JSON.parse(JSON.stringify(snap.sections));
   renderWorkRoadmap();
+  try { localStorage.setItem(WORK_SAVE_KEY, JSON.stringify(S_WORK)); } catch (e) {}
+  syncWorkingSummaryToSharedStorage();
+  scheduleWorkingAutoSave('My Work');
   showToast('Undo executed in My Work');
 }
 
@@ -2647,6 +2728,9 @@ function redoWork() {
   S_WORK.levels = JSON.parse(JSON.stringify(snap.levels));
   S_WORK.sections = JSON.parse(JSON.stringify(snap.sections));
   renderWorkRoadmap();
+  try { localStorage.setItem(WORK_SAVE_KEY, JSON.stringify(S_WORK)); } catch (e) {}
+  syncWorkingSummaryToSharedStorage();
+  scheduleWorkingAutoSave('My Work');
   showToast('Redo executed in My Work');
 }
 
@@ -3011,7 +3095,8 @@ function renderWorkRoadmap() {
               name: name,
               type: b.t || 'other',
               status: b.s || 'none',
-              dem: dem
+              dem: dem,
+              linkedConcepts: new Set(b.linkedConcepts || [])
             });
           } else {
             const existing = uniqueTasks.get(key);
@@ -3019,6 +3104,7 @@ function renderWorkRoadmap() {
             else if (b.s === 'progress' && existing.status !== 'done') existing.status = 'progress';
             if (b.t && b.t !== 'other') existing.type = b.t;
             if (dem.aggPosts > existing.dem.aggPosts) existing.dem = dem;
+            for (const cid of (b.linkedConcepts || [])) existing.linkedConcepts.add(cid);
           }
         }
       }
@@ -3030,6 +3116,7 @@ function renderWorkRoadmap() {
   let totalCount = 0;
   const typeCounts = { cert: 0, proj: 0, deployment_product: 0, sales_product: 0, competition: 0, prof_exp: 0, edu: 0, paper: 0, other: 0 };
   const statusCounts = { done: 0, progress: 0, none: 0 };
+  const filteredLinkedConceptIds = new Set();
 
   for (const task of uniqueTasks.values()) {
     const bt = normWorkType(task.type);
@@ -3064,6 +3151,9 @@ function renderWorkRoadmap() {
 
     if (matchType && matchStatus && matchesMarket) {
       totalCount++;
+      if (task.linkedConcepts) {
+        for (const cid of task.linkedConcepts) filteredLinkedConceptIds.add(cid);
+      }
     }
 
     if (matchStatus && matchesMarket) {
@@ -3080,6 +3170,28 @@ function renderWorkRoadmap() {
       }
     }
   }
+
+  // Compute deduplicated ATS Market Demand across all currently filtered My Work items
+  const { positionsList: allAtsPositions, totalPositions: totalAtsPosCount } = getMarketDemandData();
+  const filteredLinkedNames = new Set(
+    Array.from(filteredLinkedConceptIds).map(cid => (conceptMap[cid] || cid).trim().toLowerCase())
+  );
+  let workAtsPosts = 0;
+  let workAtsSalSum = 0;
+  if (filteredLinkedNames.size > 0 && Array.isArray(allAtsPositions)) {
+    for (const p of allAtsPositions) {
+      const matched = (p.skills || []).some(sk => {
+        const pn = (sk.proper_noun || '').trim().toLowerCase();
+        return pn && filteredLinkedNames.has(pn);
+      });
+      if (matched) {
+        workAtsPosts++;
+        workAtsSalSum += (Number(p.salary) || 85000);
+      }
+    }
+  }
+  const workAtsProp = totalAtsPosCount > 0 ? +((workAtsPosts / totalAtsPosCount) * 100).toFixed(1) : 0;
+  const workAtsAvgSal = workAtsPosts > 0 ? Math.round(workAtsSalSum / workAtsPosts) : 0;
 
   wrap.innerHTML = S_WORK.sections.map(sec => {
     if (S_WORK.activeSection !== 'all' && S_WORK.activeSection !== sec.id) return '';
@@ -3266,6 +3378,30 @@ function renderWorkRoadmap() {
   document.getElementById('wss-done').textContent = statusCounts.done;
   document.getElementById('wss-progress').textContent = statusCounts.progress;
   document.getElementById('wss-none').textContent = statusCounts.none;
+
+  // Update ATS Market Demand bar next to the status lights (interconnected with all top filters)
+  const atsPostsEl = document.getElementById('work-ats-posts');
+  const atsPropEl = document.getElementById('work-ats-prop');
+  const atsSalEl = document.getElementById('work-ats-sal');
+  if (atsPostsEl) atsPostsEl.textContent = `${workAtsPosts.toLocaleString()} posts`;
+  if (atsPropEl) atsPropEl.textContent = `${workAtsProp}%`;
+  if (atsSalEl) atsSalEl.textContent = workAtsPosts > 0 ? `\u20AC${workAtsAvgSal.toLocaleString()}/yr` : '\u2014';
+
+  // Keep active highlight in sync across top filter buttons (Total, Types, Status lights)
+  document.querySelectorAll('.work-stat-item').forEach(el => el.classList.remove('active'));
+  if (S_WORK.activeType === 'all' && S_WORK.activeStatus === 'all') {
+    const tEl = document.getElementById('wsi-total');
+    if (tEl) tEl.classList.add('active');
+  } else {
+    if (S_WORK.activeType !== 'all') {
+      const tyEl = document.getElementById('wsi-type-' + normWorkType(S_WORK.activeType));
+      if (tyEl) tyEl.classList.add('active');
+    }
+    if (S_WORK.activeStatus !== 'all') {
+      const stEl = document.getElementById('wsi-status-' + S_WORK.activeStatus);
+      if (stEl) stEl.classList.add('active');
+    }
+  }
 }
 
 
@@ -4047,6 +4183,7 @@ function saveStatuses() {
   idbSet(LEARN_STATUS_KEY, STATUSES);
   idbSet('DS_LEARN_STATUSES_SYNC', STATUSES);
   broadcastSystemEvent('LEARN_STATUS_UPDATED');
+  scheduleWorkingAutoSave('Learning Roadmap');
 }
 
 
@@ -6001,6 +6138,188 @@ async function handleDetectorFileUpload(event) {
   reader.readAsArrayBuffer(file);
 }
 
+const DETECTOR_GENERIC_STOP_TERMS = new Set([
+  'and','or','not','in','between','for','while','if','else','get','post','put','delete',
+  'create','alter','insert','update','select','where','having','count','sum','avg','min','max',
+  'bar','line','area','length','angle','position','color','hue','black','poetry','merge','join',
+  'selection','projection','headers','sets','lists','maps','tables','views','check','unique',
+  'null','not null','group','order','rank','state','scope','error','loops','nodes','edges',
+  'roles','rules','scale','trust','drift','clean','focus','voice','story','pitch','model',
+  'value','level','index','range','rows','first','last','true','false','float','floats',
+  'strings','integers','booleans','arrays','tuples','classes','objects','methods','typing',
+  'ports','hosts','disks','pods','services','images','tags','names','types','keys','locks',
+  'logs','metrics','alerts','events','queues','tasks','workers','jobs','runs','steps','chains',
+  'memory','tools','agents','prompts','tokens','chunks','scores','bounds','splits','trees',
+  'forests','weights','layers','filters','kernels','signals','noise','bias','risk','loss',
+  'cost','margin','pricing','growth','market','supply','demand','trade','impact','change',
+  'audit','safety','privacy','ethics','policy','vision','bridge','crisis','conflict','defense',
+  'pacing','clarity','status','active','static','dynamic','local','global','public','private',
+  'common','simple','basic','core','modern','hybrid','native','linear','random','sparse',
+  'dense','causal','latent','neural','visual','spatial','digital','manual','human','social',
+  'mental','verbal','written','spoken','training','learning','method','system','process',
+  'framework','structure','design','strategy','planning','control','testing','review','data',
+  'code','time','work','team','user','users','word','words','text','file','path','form',
+  'goal','plan','rule','case','fact','point','plane','power','speed','vector','tabular','image',
+  'dictionaries','variables','functions','parameters','arguments','exceptions','modules',
+  'packages','patterns','streaming','batching','caching','routing','scaling','tracing',
+  'logging','monitoring','alerting','building','deploying','serving','ranking','scoring',
+  'sampling','matching','parsing','reading','writing','loading','saving','execution',
+  'isolation','injection','compression','validation','evaluation','alignment','governance',
+  'compliance','security','reliability','observability','availability'
+]);
+
+const DETECTOR_CONCEPT_SIGNALS = {
+  // --- Soft Skills: Communication & Collaboration (comm) ---
+  'comm-l1-bluf-structured-written-updates-pyramid-pr': [
+    'bluf', 'pyramid principle', 'point – reason – example', 'point - reason - example',
+    'point-line-plane', 'language structuring', 'structured expression', 'organize their thoughts clearly',
+    'coherent arguments', 'clear expression', 'clear structure', 'structured written', '金字塔原理', '結構化表達'
+  ],
+  'comm-l1-explicit-assumption-scope-contracts': [
+    'scope contract', 'explicit assumption', 'calibrate boundaries', 'clear boundaries', 'set expectations'
+  ],
+  'comm-l1-asynchronous-documentation-pr-hygiene': [
+    'asynchronous documentation', 'pr hygiene', 'written documentation', 'async communication'
+  ],
+  'comm-l2-technical-to-business-bilingual-translatio': [
+    'technical-to-business', 'bilingual translation', 'plain language', 'paraphrasing',
+    'relatable "entry points"', 'relatable entry points', 'translate complex', '通俗表達'
+  ],
+  'comm-l2-non-technical-problem-framing-requirement-': [
+    'problem framing', 'requirement elicitation', 'clarify requirements', 'stakeholder requirements'
+  ],
+  'comm-l2-synthetic-cross-team-briefs-signal-extract': [
+    'cross-team brief', 'executive brief', 'signal extraction', 'concise summary'
+  ],
+  'comm-l3-active-listening-unspoken-objection-discov': [
+    'active listening', 'unspoken objection', 'when to speak versus when to respond',
+    'cognitive empathy', 'two-way social interaction', 'conversation skills', 'empathetic listening',
+    'likable conversation', 'small talk', 'ice-breaking', '傾聽', '同理心'
+  ],
+  'comm-l3-organizational-politics-incentive-mapping': [
+    'organizational politics', 'incentive mapping', 'stakeholder alignment', 'workplace politics',
+    'office politics', 'power dynamics', 'workplace scripts'
+  ],
+  'comm-l3-precision-questioning-hypothesis-triangula': [
+    'precision questioning', 'asking questions', 'striking up conversations', 'finding topics', 'probing questions', '提問技巧'
+  ],
+  'comm-l4-pre-mortem-alignment-risk-surfacing': [
+    'pre-mortem', 'risk surfacing', 'surface risks'
+  ],
+  'comm-l4-crucial-conversations-under-high-stakes': [
+    'crucial conversation', 'high-eq conversation', 'emotional intelligence', 'high-eq socializing',
+    'genuine eq', 'people-pleasing', 'calibrate boundaries in conversation', 'conversation killer', '高情商', '情緒智商'
+  ],
+  'comm-l4-proactive-early-warning-cadence-no-surpris': [
+    'early-warning cadence', 'no surprises', 'proactive update'
+  ],
+  'comm-l5-executive-trade-off-interest-based-negotia': [
+    'negotiation tactics', 'interest-based negotiation', 'executive trade-off', 'trade-off negotiation', '談判技巧'
+  ],
+  'comm-l5-c-suite-works-council-alignment-blueprints': [
+    'c-suite', 'works council', 'board alignment'
+  ],
+  'comm-l5-cross-org-conflict-resolution-re-contracti': [
+    'conflict resolution', 'defusing tension', 'de-escalating', 'hostile or provocative', '化解衝突'
+  ],
+
+  // --- Soft Skills: Presentation & Impact (pres) ---
+  'pres-l1-action-title-one-chart-one-message-discipl': [
+    'action title', 'one-chart-one-message', 'slide title', 'clear main point'
+  ],
+  'pres-l1-de-cluttered-visual-hierarchy-pre-attentiv': [
+    'visual hierarchy', 'pre-attentive', 'slide declutter'
+  ],
+  'pres-l1-evidence-appendix-sensitivity-footnotes': [
+    'evidence appendix', 'sensitivity footnote'
+  ],
+  'pres-l2-scr-storytelling-situation-complication-re': [
+    'storytelling', 'storytelling formula', 'word-story association', 'three-word storytelling',
+    'logical story', 'situation-complication-resolution', 'narrating', 'compelling story',
+    'suspense, conflict, and surprise', 'anecdotes', '說故事', '敘事'
+  ],
+  'pres-l2-executive-summary-first-answer-first-deck': [
+    'executive summary first', 'answer-first', 'point – reason – example', 'point-reason-example'
+  ],
+  'pres-l2-live-demo-resilience-fall-back-pacing': [
+    'mental resilience', 'speech anxiety', 'stage fright', 'inner resilience', 'speaking courage',
+    'recover smoothly even when you misspeak', 'turning mistakes into strengths',
+    'no pauses exceeding', 'filler stumbles', 'presence in meetings or on camera', 'live demo resilience',
+    'fall-back pacing', 'role-play method', '怯場', '心理素質'
+  ],
+  'pres-l3-skepticism-defusion-preemptive-limitation-': [
+    'skepticism defusion', 'defusing tension', 'preemptive limitation', 'psychological defenses'
+  ],
+  'pres-l3-bridging-hostile-q-a-acknowledge-bridge-ev': [
+    'hostile q&a', 'hostile or provocative remarks', 'graceful comeback', 'comeback strategies',
+    'high-eq humor & comebacks', 'responding smoothly', '回應技巧'
+  ],
+  'pres-l3-failure-mode-error-bar-transparency': [
+    'failure-mode', 'error-bar transparency'
+  ],
+  'pres-l4-investment-pitch-business-case-defense': [
+    'investment pitch', 'business-case defense'
+  ],
+  'pres-l4-research-thesis-architecture-committee-def': [
+    'research thesis', 'architecture committee defense'
+  ],
+  'pres-l4-incident-post-mortem-crisis-communication': [
+    'crisis communication', 'incident post-mortem'
+  ],
+  'pres-l5-category-reframing-strategic-narrative-set': [
+    'category reframing', 'strategic narrative', 'reshape your persona', 'reshape how others perceive',
+    'change your persona', 'rhetoric', 'rhetorical devices', 'expressive thinking', '人設', '修辭'
+  ],
+  'pres-l5-industry-keynote-thought-leadership-delive': [
+    'industry keynote', 'thought leadership', 'master speakers', 'eloquence', 'speaking skills',
+    'vocal projection', 'vocal and articulation', 'enunciation', 'breath control',
+    'impromptu speaking', 'fluent expression', 'voice diary', 'oral muscles', '口才', '演講', '即興演講', '發聲訓練'
+  ],
+  'pres-l5-board-level-ai-strategy-risk-synthesis': [
+    'board-level ai strategy', 'board risk synthesis'
+  ],
+
+  // --- Soft Skills: Project Ownership (proj_own) ---
+  'proj_own-l1-single-task-scoping-definition-of-done': ['definition of done', 'task scoping'],
+  'proj_own-l2-critical-path-milestone-breakdown-wbs': ['critical path', 'work breakdown structure', 'wbs'],
+  'proj_own-l2-mvp-thin-slice-iterative-validation': ['mvp', 'iterative validation', 'thin slice'],
+  'proj_own-l3-ambiguity-structuring-first-principles-fra': [
+    'ambiguity structuring', 'first-principles framing', 'laws of logic', 'logical thinking', '第一性原理', '邏輯思維'
+  ],
+  'proj_own-l4-end-to-end-production-lifecycle-ownership': ['end-to-end ownership', 'production lifecycle'],
+  'proj_own-l4-mentorship-technical-multiplier-leverage': ['mentorship', 'coaching others'],
+
+  // --- Domain Knowledge (AI Ecosystem & Industrial Framework) ---
+  'ai_str-l1-semiconductor-compute-supply-chain': ['semiconductor', 'compute supply chain', 'gpu supply', 'tsmc', 'asml'],
+  'ai_str-l1-foundation-model-layer-stack': ['foundation model', 'model layer stack'],
+  'ai_str-l1-open-weights-vs-proprietary-api-economics': ['open-weights', 'proprietary api', 'api economics'],
+  'ai_str-l2-proprietary-data-flywheel-moats': ['data flywheel', 'competitive moat', 'proprietary data'],
+  'ai_str-l3-hallucination-liability-grounding-audits': ['hallucination liability', 'grounding audit'],
+  'ai_str-l3-unit-economics-erosion-token-margin-compre': ['unit economics', 'token margin'],
+  'ai_str-l3-model-drift-shadow-ai-proliferation': ['shadow ai', 'model drift'],
+  'ai_str-l4-eu-ai-act-risk-tiering-conformity': ['eu ai act', 'ai act'],
+  'ai_str-l4-gdpr-automated-profiling-right-to-explanat': ['gdpr', 'automated profiling', 'right to explanation'],
+  'ai_imp-l1-feasibility-value-use-case-triage-matrix': ['use-case triage', 'use-case mapping', 'feasibility matrix'],
+  'ai_imp-l1-build-vs-buy-vs-fine-tune-decision-tree': ['build vs buy', 'build vs. buy'],
+  'ai_imp-l2-automation-bias-trust-calibration-ui': ['automation bias', 'trust calibration'],
+  'ai_imp-l3-ai-total-cost-of-ownership-tco-modeling': ['total cost of ownership', 'tco modeling'],
+  'ai_imp-l4-adkar-cross-functional-ai-enablement': ['adkar', 'change management'],
+  'ai_imp-l4-ai-center-of-excellence-coe-governance': ['center of excellence', 'ai coe'],
+  'ind_dyn-l1-tier-1-oem-aftermarket-value-chain-mapping': ['tier-1', 'oem', 'value chain'],
+  'ind_dyn-l3-demand-volatility-bullwhip-distortion': ['bullwhip', 'demand volatility'],
+  'ind_dyn-l3-legacy-it-ot-silos-brownfield-integration': ['it/ot', 'brownfield'],
+  'ind_dyn-l4-csrd-eu-taxonomy-esg-reporting-compliance': ['csrd', 'eu taxonomy', 'esg reporting'],
+  'ind_dyn-l5-circular-economy-digital-product-passports': ['circular economy', 'digital product passport'],
+  'ind_mgmt-l1-okr-analytical-deliverable-execution': ['okr', 'analytical deliverable'],
+  'ind_mgmt-l1-crisp-dm-end-to-end-lifecycle-execution': ['crisp-dm'],
+  'ind_mgmt-l2-agile-dual-track-discovery-delivery': ['agile', 'dual-track discovery'],
+  'ind_mgmt-l3-npv-irr-payback-capital-budgeting': ['npv', 'irr', 'capital budgeting', 'capex', 'opex'],
+  'ind_model-l1-north-star-metric-kpi-tree-decomposition': ['north star metric', 'kpi tree', 'oee', 'overall equipment effectiveness'],
+  'ind_model-l1-cohort-retention-ltv-cac-unit-economics': ['cohort retention', 'ltv/cac', 'ltv', 'cac'],
+  'others-predictive-maintenance': ['predictive maintenance', 'remaining useful life'],
+  'ind_model-l4-production-simulation-digital-twin-calibra': ['digital twin', 'production simulation']
+};
+
 function runProperNounDetection() {
   const rawText = document.getElementById('detector-input').value.trim();
   if (!rawText) {
@@ -6015,29 +6334,72 @@ function runProperNounDetection() {
   }
 
   const textLower = rawText.toLowerCase();
+  const hasSqlCtx = /\b(sql|database|query|queries|schema|table|warehouse|elt|etl|dbt|snowflake|postgres)\b/i.test(rawText);
+  const hasHttpCtx = /\b(http|https|rest|restful|api|apis|endpoint|fastapi|flask|webhook)\b/i.test(rawText);
   const concepts = DATABASE.concepts || [];
   _detectedMatches = [];
 
-  // Match each concept
+  // Match each concept across Technical, Domain Knowledge, and Soft Skills tracks
   for (const c of concepts) {
-    const cName = c.name.toLowerCase();
-    const cId = c.id.toLowerCase();
-    
-    // Check clean title without parentheses
+    const cName = (c.name || '').toLowerCase();
+    const cId = (c.id || '').toLowerCase();
+
+    // Clean title without parentheses
     const mainTitle = cName.split('(')[0].trim();
-    // Check keywords within parentheses
+    // Keywords inside parentheses
     const parenContent = (cName.match(/\(([^)]+)\)/) || [])[1] || '';
-    const parenTerms = parenContent.split(',').map(t => t.trim()).filter(t => t.length > 2);
+    const parenTerms = parenContent.split(/[,;/]/).map(t => t.trim().replace(/^['"]|['"]$/g, '')).filter(t => t.length > 2);
 
     let isMatch = false;
 
-    // Direct substring or boundary match
-    if (textLower.includes(mainTitle) && mainTitle.length >= 4) {
+    // 1. Direct exact title match
+    if (mainTitle.length >= 4 && textLower.includes(mainTitle)) {
       isMatch = true;
-    } else {
+    }
+
+    // 2. Meaningful multi-word sub-phrase match (splits compound titles on &, /, –, —)
+    if (!isMatch) {
+      const subPhrases = mainTitle.split(/[&/–—]/).map(s => s.trim()).filter(s => s.length >= 8 && s.includes(' '));
+      for (const sp of subPhrases) {
+        if (textLower.includes(sp)) {
+          isMatch = true;
+          break;
+        }
+      }
+    }
+
+    // 3. Curated semantic signal phrases (enables Soft Skills & Domain Knowledge detection)
+    if (!isMatch && DETECTOR_CONCEPT_SIGNALS[cId]) {
+      for (const sig of DETECTOR_CONCEPT_SIGNALS[cId]) {
+        if (/^[a-z0-9]{2,4}$/i.test(sig)) {
+          const rx = new RegExp(`\\b${sig.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+          if (rx.test(rawText)) {
+            isMatch = true;
+            break;
+          }
+        } else if (textLower.includes(sig)) {
+          isMatch = true;
+          break;
+        }
+      }
+    }
+
+    // 4. Parenthetical proper-noun terms (filtered against generic English words to avoid false technical hits)
+    if (!isMatch) {
       for (const term of parenTerms) {
-        // Word boundary match for short acronyms like OLS, CTE, ATE, D3, dbt, etc.
-        const regex = new RegExp(`\\b${term.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
+        const tLow = term.toLowerCase();
+        if (tLow.length <= 2) continue;
+        if (DETECTOR_GENERIC_STOP_TERMS.has(tLow)) {
+          if (['get','post','put','delete'].includes(tLow) && hasHttpCtx) {
+            const rxUpper = new RegExp(`\\b${tLow.toUpperCase()}\\b`);
+            if (rxUpper.test(rawText)) { isMatch = true; break; }
+          } else if (['select','where','having','create','alter','insert','update'].includes(tLow) && hasSqlCtx) {
+            const rxUpper = new RegExp(`\\b${tLow.toUpperCase()}\\b`);
+            if (rxUpper.test(rawText)) { isMatch = true; break; }
+          }
+          continue;
+        }
+        const regex = new RegExp(`\\b${tLow.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')}\\b`, 'i');
         if (regex.test(rawText)) {
           isMatch = true;
           break;
@@ -6737,6 +7099,8 @@ document.addEventListener('DOMContentLoaded', async () => {
     if (needsWorkRefresh) renderWorkRoadmap();
     if (needsLearnRefresh) renderAllLearning();
   } catch (e) {}
+
+  _workingBootComplete = true;
 
   // Support direct modal deep-linking from URL params/hash (e.g. ?concept=prog_01 or #concept=prog_01)
   try {
