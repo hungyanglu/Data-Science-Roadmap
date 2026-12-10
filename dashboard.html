@@ -619,7 +619,11 @@ function loadSavedState(){
           sec.rows = sec.rows.filter(r => !r.id.startsWith('quant') && !r.id.startsWith('energy'));
         }
       }
-      S.sections=data.sections;
+      const savedTech = data.sections.find(s => s.id === 'tech');
+      const curTech = S.sections.find(s => s.id === 'tech');
+      if (savedTech && curTech && (savedTech.rows || []).length >= (curTech.rows || []).length) {
+        S.sections = data.sections;
+      }
     }
     if(data.counter) S.counter=data.counter;
     if(data.funcDomain) {
@@ -677,147 +681,2326 @@ function showToast(msg, col='#4ade80'){
 // STATE
 // ============================================================
 const S = {
-  counter: 500,
-  mode: 'normal',  // 'add-block' | 'delete-block' | 'delete-row'
-  pendingCell: null,  // {rowId, li} for add-block
-  levels: ['L1','L2','L3','L4','L5'],
-  activeSection: 'all',
-  activeType: 'all',
-  activeStatus: 'all',
-  funcDomain: null,   // independent Domain Knowledge state for Function tab (initialised on load)
-  sections: [
+  "counter": 600,
+  "mode": "normal",
+  "pendingCell": null,
+  "levels": [
+    "L1",
+    "L2",
+    "L3",
+    "L4",
+    "L5"
+  ],
+  "activeSection": "all",
+  "activeType": "all",
+  "activeStatus": "all",
+  "funcDomain": {
+    "levels": [
+      "L1",
+      "L2",
+      "L3",
+      "L4",
+      "L5"
+    ],
+    "rows": [
+      {
+        "id": "aih",
+        "type": "inh",
+        "label": "AI Ecosystem",
+        "icon": "&#x1F916;",
+        "color": "#93c5fd",
+        "bg": "rgba(96,165,250,.06)"
+      },
+      {
+        "id": "ai_str",
+        "col1": "",
+        "col2": "AI Ecosystem & Strategy",
+        "levelNames": [
+          "Global Value Chain",
+          "Competitive Moats",
+          "Market Challenges",
+          "Regulatory & Compliance",
+          "Architectural Constraints"
+        ],
+        "cells": [
+          [
+            {
+              "id": "b61",
+              "t": "proj",
+              "x": "Industry Research",
+              "s": "none"
+            }
+          ],
+          [
+            {
+              "id": "b62",
+              "t": "proj",
+              "x": "Industry Research",
+              "s": "none"
+            }
+          ],
+          [
+            {
+              "id": "b63",
+              "t": "proj",
+              "x": "Automated Competitive Intelligence Engine → Obsidian KG",
+              "s": "none"
+            }
+          ],
+          [
+            {
+              "id": "b65",
+              "t": "paper",
+              "x": "Enterprise AI Benchmarking & System Economics (MoE, DeepSeek-V3/R1)",
+              "s": "none"
+            }
+          ],
+          [
+            {
+              "id": "b66",
+              "t": "proj",
+              "x": "Ecosystem Moat & Value Chain Strategy (CapEx vs ROI Report)"
+            }
+          ]
+        ]
+      },
+      {
+        "id": "ai_imp",
+        "col1": "",
+        "col2": "Impact & Application",
+        "levelNames": [
+          "GenAI Use-Case Mapping",
+          "User Impact & Psychology",
+          "Financial Value Streams",
+          "Change Management",
+          "Business Model Innovation"
+        ],
+        "cells": [
+          [
+            {
+              "id": "b68",
+              "t": "cert",
+              "x": "GenAI Enterprise Use-Case Mapping"
+            }
+          ],
+          [
+            {
+              "id": "b69",
+              "t": "proj",
+              "x": "Obsidian KG Auto-Summarizer (concept_agent)",
+              "s": "none"
+            }
+          ],
+          [
+            {
+              "id": "b70",
+              "t": "other",
+              "x": "Domain LLM Evaluation Challenge (Kaggle: LLM-as-a-Judge)",
+              "s": "none"
+            }
+          ],
+          [
+            {
+              "id": "b72",
+              "t": "paper",
+              "x": "AI Alignment & Safety Governance (RLAIF, Constitutional AI, EU AI Act)",
+              "s": "none"
+            }
+          ],
+          [
+            {
+              "id": "b73",
+              "t": "proj",
+              "x": "Enterprise Autonomous Agent Governance & Incident Response",
+              "s": "none"
+            }
+          ]
+        ]
+      },
+      {
+        "id": "autoh",
+        "type": "inh",
+        "label": "Industry Framework",
+        "icon": "&#x1F697;",
+        "color": "#fb923c",
+        "bg": "rgba(251,146,60,.06)"
+      },
+      {
+        "id": "auto_dyn",
+        "col1": "",
+        "col2": "Industry Dynamics",
+        "levelNames": [
+          "Global Value Chain",
+          "Competitive Moats",
+          "Market Challenges",
+          "Regulatory & Compliance",
+          "Market & Regulatory Constraints"
+        ],
+        "cells": [
+          [
+            {
+              "id": "b75",
+              "t": "proj",
+              "x": "Industry Research"
+            }
+          ],
+          [
+            {
+              "id": "b76",
+              "t": "proj",
+              "x": "Industry Research"
+            }
+          ],
+          [
+            {
+              "id": "b77",
+              "t": "proj",
+              "x": "AV Supply Chain Graph (Obsidian) — tier-1 suppliers, LiDAR/Radar/Camera"
+            }
+          ],
+          [
+            {
+              "id": "b79",
+              "t": "proj",
+              "x": "AV Regulatory & Liability Framework Map"
+            }
+          ],
+          [
+            {
+              "id": "b80",
+              "t": "proj",
+              "x": "SDV Strategic Value Chain Analysis"
+            }
+          ]
+        ]
+      },
+      {
+        "id": "auto_mgmt",
+        "col1": "",
+        "col2": "Management & Org & Investment",
+        "levelNames": [
+          "Execution",
+          "Management",
+          "Investment",
+          "Strategic Risk & Governance",
+          "Evolutionary Systemic Agility"
+        ],
+        "cells": [
+          [
+            {
+              "id": "b81",
+              "t": "cert",
+              "x": "Automotive Product Lifecycle & APQP Fundamentals"
+            }
+          ],
+          [
+            {
+              "id": "b82",
+              "t": "cert",
+              "x": "CAPM – Certified Associate in Project Management"
+            }
+          ],
+          [
+            {
+              "id": "b83",
+              "t": "proj",
+              "x": "EV Battery & Autonomous Fleet ROI Model (5-yr cycles)"
+            }
+          ],
+          [
+            {
+              "id": "b84",
+              "t": "proj",
+              "x": "AV Robotaxi Unit Economics & Fleet Capex Model"
+            }
+          ],
+          [
+            {
+              "id": "b85",
+              "t": "proj",
+              "x": "Automotive Tech M&A & Joint Venture Valuation"
+            }
+          ]
+        ]
+      },
+      {
+        "id": "auto_ind",
+        "col1": "",
+        "col2": "Industrial Modeling",
+        "levelNames": [
+          "KPIs & Metrics",
+          "Industry Modeling Patterns",
+          "Risk & Feature Logic",
+          "Systemic Scalability",
+          "Predictive Ecosystem"
+        ],
+        "cells": [
+          [
+            {
+              "id": "b86",
+              "t": "proj",
+              "x": "Industry Research"
+            }
+          ],
+          [
+            {
+              "id": "b87",
+              "t": "proj",
+              "x": "Industry Research"
+            },
+            {
+              "id": "b88",
+              "t": "paper",
+              "x": "Automotive Paper L2"
+            }
+          ],
+          [
+            {
+              "id": "b89",
+              "t": "cert",
+              "x": "NVIDIA Jetson AI & Robotics (Jetson Orin)"
+            }
+          ],
+          [
+            {
+              "id": "b90",
+              "t": "other",
+              "x": "Autonomous Driving Perception Challenge (Kaggle: Waymo/NuScenes, 3D detection)",
+              "s": "none"
+            }
+          ],
+          [
+            {
+              "id": "b91",
+              "t": "paper",
+              "x": "Spatial-Temporal & World Simulators (DiT, Sora, VLA robotics)",
+              "s": "none"
+            }
+          ]
+        ]
+      }
+    ]
+  },
+  "sections": [
     {
-      id:'tech', icon:'&#x1F527;', title:'Technical', collapsed:false,
-      rows:[
-        {id:'prog', col1:'Programming', col2:'',
-         levelNames:['Basic Scripting','Software Engineering','Modular Code/APIs','Agentic Coding','Autonomous Agents'],
-         cells:[
-           [{id:'b1',t:'proj',x:'Leetcode'},{id:'b2',t:'proj',x:'Statistics in Violin Learning'},{id:'b3',t:'proj',x:'Conformal Prediction in NBA Data'},{id:'b4',t:'proj',x:'Local Coverage in Conformal Prediction'},{id:'b5',t:'proj',x:'Corbin Carroll Project'},{id:'b6',t:'proj',x:'Personal Songlist Design'}],
-           [{id:'b7',t:'other',x:'Leetcode Practice'}],
-           [{id:'b8',t:'proj',x:'Modular Conformal Package (PyPI, OOP, pytest)'},{id:'b9',t:'cert',x:'Fast-API & Pydantic Masterclass (Course)'},{id:'b10',t:'other',x:'GitHub Actions CI/CD'}],
-           [{id:'b11',t:'proj',x:'Containerized Model Service (FastAPI + Docker)'},{id:'b12',t:'cert',x:'Docker & Containerization Essentials (Course)'},{id:'b13',t:'other',x:'Docker Hub & GitHub Container Registry'}],
-           [{id:'b14',t:'proj',x:'Async Multi-Agent Execution Engine'},{id:'b15',t:'other',x:'LangGraph / AutoGen repositories'}]
-         ]},
-        {id:'sql', col1:'SQL & Database', col2:'',
-         levelNames:['Basic CRUD/SELECT','Advanced SQL/ETL','NoSQL/Big Data','Vector Databases','Hybrid Graph/Vector'],
-         cells:[
-           [{id:'b16',t:'proj',x:'Leetcode'},{id:'b17',t:'proj',x:'Personal Songlist Design'}],
-           [{id:'b18',t:'cert',x:'LeetCode SQL 50 & DB Hard Problems'},{id:'b19',t:'other',x:'Mode Analytics SQL Tutorial'}],
-           [{id:'b20',t:'proj',x:'Hybrid Search Engine (SQL + Vector DB)'},{id:'b21',t:'cert',x:'Vector DB Fundamentals (Qdrant/ChromaDB/pgvector)'},{id:'b22',t:'other',x:'OpenAI / HF Embedding APIs'}],
-           [{id:'b23',t:'proj',x:'Production Analytics Data Mart (ELT)'},{id:'b24',t:'cert',x:'dbt Fundamentals (Course)'},{id:'b25',t:'other',x:'Snowflake / BigQuery Sandbox'}],
-           [{id:'b26',t:'proj',x:'In-Memory Time-Series Analytics Engine'},{id:'b27',t:'other',x:'DuckDB / PySpark'}]
-         ]},
-        {id:'stats', col1:'Stats & Modeling', col2:'',
-         levelNames:['Map Learning','Deep Learning','LLM/GenAI','Evaluation Engineering','Harness Engineering'],
-         cells:[
-           [{id:'b28',t:'proj',x:'Statistics in Violin Learning'},{id:'b29',t:'proj',x:'Conformal Prediction in NBA Data'},{id:'b30',t:'proj',x:'Local Coverage in Conformal Prediction'},{id:'b31',t:'proj',x:'Corbin Carroll Project'},{id:'b32',t:'proj',x:'Personal Songlist Design'}],
-           [{id:'b33',t:'cert',x:'Tabular ML Competitions (Kaggle)'},{id:'b34',t:'cert',x:'Andrew Ng ML Specialization (DeepLearning.AI)'},{id:'b35',t:'other',x:'Kaggle Datasets · Scikit-Learn · XGBoost'}],
-           [{id:'b36',t:'cert',x:'DeepLearning.AI NLP Specialization / HF Deep Learning'},{id:'b37',t:'proj',x:'Fine-Tuned Open-Weight Model (Llama-3/Qwen, PEFT/LoRA)'},{id:'b38',t:'other',x:'Google Colab Pro / RunPod + HF Transformers'}],
-           [{id:'b39',t:'paper',x:'Research Papers (Advanced ML)'}],
-           [{id:'b40',t:'paper',x:'Research Papers (Frontier Models)'}]
-         ]},
-        {id:'cloud', col1:'Cloud & Infra', col2:'',
-         levelNames:['Virtual Machines','Managed Services','Unified Platforms','System Design','Edge/Distributed AI'],
-         cells:[
-           [{id:'b41',t:'cert',x:'Hands-on Cloud & Linux Fundamentals (AWS EC2/SSH)'},{id:'b42',t:'other',x:'AWS Free Tier / GCP Free Credits'}],
-           [{id:'b43',t:'cert',x:'MLOps Specialization'}],
-           [{id:'b44',t:'cert',x:'Azure DP-100'}],
-           [{id:'b45',t:'cert',x:'AWS ML Engineer – Associate OR GCP Professional Data Engineer'},{id:'b46',t:'other',x:'AWS Skill Builder / GCP Skills Boost'}],
-           [{id:'b47',t:'proj',x:'Automated Infrastructure Provisioning (IaC)'},{id:'b48',t:'cert',x:'Terraform Basics for Cloud Engineers'},{id:'b49',t:'other',x:'HashiCorp Terraform CLI & AWS CloudFormation'}]
-         ]},
-        {id:'agent', col1:'Agent Orchestration', col2:'',
-         levelNames:['Simple Prompting','Context Engineering','Agent Loop Design','Deep Engineering','Agent Swarms'],
-         cells:[
-           [{id:'b50',t:'proj',x:'Personal Knowledge System (Phase 1)'}],
-           [{id:'b51',t:'cert',x:'Advanced RAG for LLMs'}],
-           [{id:'b52',t:'cert',x:'DeepLearning.AI: AI Agentic Design Patterns / Advanced RAG'},{id:'b53',t:'proj',x:'Automated Web & API Scraping Agent'},{id:'b54',t:'other',x:'LlamaIndex & LangChain docs'}],
-           [{id:'b55',t:'proj',x:'PKS 7-Dir Vault (master-orchestrator + sub-agents)'},{id:'b56',t:'paper',x:'DeepSeek-R1 / OpenAI o1 Papers'},{id:'b57',t:'other',x:'Obsidian REST API · OpenAI API · Graph-RAG'}],
-           [{id:'b58',t:'proj',x:'PKS Master Orchestrator + Sub-Agents (summary, concept, gap)'},{id:'b59',t:'paper',x:'Test-Time Compute Scaling & Reasoning RL (GRPO)'},{id:'b60',t:'other',x:'Obsidian REST API · OpenAI API · Graph-RAG'}]
-         ]}
+      "id": "tech",
+      "icon": "&#x1F527;",
+      "title": "Technical",
+      "collapsed": false,
+      "rows": [
+        {
+          "id": "prog",
+          "col1": "Programming",
+          "col2": "",
+          "levelNames": [
+            "Basic Scripting",
+            "Software Engineering",
+            "Modular Code/APIs",
+            "Agentic Coding",
+            "Autonomous Agents"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b2",
+                "t": "proj",
+                "x": "Statistics in Violin Learning",
+                "s": "done",
+                "linkedConcepts": [
+                  "sql-select-where-filtering"
+                ]
+              },
+              {
+                "id": "b3",
+                "t": "proj",
+                "x": "Conformal Prediction in NBA Data",
+                "s": "done"
+              },
+              {
+                "id": "b4",
+                "t": "proj",
+                "x": "Local Coverage in Conformal Prediction",
+                "s": "done"
+              },
+              {
+                "id": "b5",
+                "t": "proj",
+                "x": "Corbin Carroll Project",
+                "s": "done"
+              },
+              {
+                "id": "b6",
+                "t": "proj",
+                "x": "Personal Songlist Design",
+                "s": "none"
+              },
+              {
+                "id": "b501",
+                "t": "other",
+                "x": "Leetcode Practice",
+                "s": "progress",
+                "linkedConcepts": [
+                  "sql-select-where-filtering",
+                  "sql-aggregation-group-by",
+                  "sql-having-filtering",
+                  "sql-table-joins",
+                  "sql-subqueries-set-ops",
+                  "sql-crud-operations",
+                  "sql-relational-algebra",
+                  "sql-pk-fk-constraints",
+                  "sql-window-functions",
+                  "sql-window-framing",
+                  "sql-offset-analytic-functions",
+                  "sql-ctes-recursive",
+                  "prog-control-flow",
+                  "prog-memory-structures",
+                  "prog-functions-passing",
+                  "prog-string-regex",
+                  "prog-var-types",
+                  "prog-functional-primitives",
+                  "gov-cleaning-type-enforcement",
+                  "gov-script-validation-checkers",
+                  "gov-crud-integrity-constraints",
+                  "gov-schema-drift-governance"
+                ]
+              },
+              {
+                "id": "b505",
+                "t": "cert",
+                "x": "IBM Data Science",
+                "s": "done",
+                "linkedConcepts": [
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              },
+              {
+                "id": "b507",
+                "t": "cert",
+                "x": "IBM Data Analyst",
+                "s": "done",
+                "linkedConcepts": [
+                  "prog-var-types",
+                  "prog-control-flow",
+                  "prog-functions-passing",
+                  "prog-memory-structures",
+                  "prog-file-io",
+                  "prog-exceptions-error",
+                  "prog-string-regex",
+                  "prog-cli-argparse",
+                  "prog-oop-foundations",
+                  "prog-virtual-environments",
+                  "prog-functional-primitives",
+                  "prog-tabular-scoring-pipeline",
+                  "prog-cross-validation-split",
+                  "prog-git-branching",
+                  "prog-http-foundations",
+                  "prog-restful-apis",
+                  "prog-serialization-protocols",
+                  "sql-relational-algebra",
+                  "sql-pk-fk-constraints",
+                  "sql-basic-ddl-dml",
+                  "sql-select-where-filtering",
+                  "sql-aggregation-group-by",
+                  "sql-having-filtering",
+                  "sql-table-joins",
+                  "sql-subqueries-set-ops",
+                  "sql-normalization-3nf",
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              }
+            ],
+            [
+              {
+                "id": "b7",
+                "t": "other",
+                "x": "Leetcode Practice",
+                "s": "progress",
+                "linkedConcepts": [
+                  "sql-select-where-filtering",
+                  "sql-aggregation-group-by",
+                  "sql-having-filtering",
+                  "sql-table-joins",
+                  "sql-subqueries-set-ops",
+                  "sql-crud-operations",
+                  "sql-relational-algebra",
+                  "sql-pk-fk-constraints",
+                  "sql-window-functions",
+                  "sql-window-framing",
+                  "sql-offset-analytic-functions",
+                  "sql-ctes-recursive",
+                  "prog-control-flow",
+                  "prog-memory-structures",
+                  "prog-functions-passing",
+                  "prog-string-regex",
+                  "prog-var-types",
+                  "prog-functional-primitives",
+                  "gov-cleaning-type-enforcement",
+                  "gov-script-validation-checkers",
+                  "gov-crud-integrity-constraints",
+                  "gov-schema-drift-governance"
+                ]
+              },
+              {
+                "id": "b521",
+                "x": "Statistics in Violin Learning",
+                "t": "proj",
+                "s": "done",
+                "linkedConcepts": [
+                  "sql-select-where-filtering"
+                ]
+              },
+              {
+                "id": "b522",
+                "x": "IBM Data Analyst",
+                "t": "cert",
+                "s": "none",
+                "linkedConcepts": [
+                  "prog-var-types",
+                  "prog-control-flow",
+                  "prog-functions-passing",
+                  "prog-memory-structures",
+                  "prog-file-io",
+                  "prog-exceptions-error",
+                  "prog-string-regex",
+                  "prog-cli-argparse",
+                  "prog-oop-foundations",
+                  "prog-virtual-environments",
+                  "prog-functional-primitives",
+                  "prog-tabular-scoring-pipeline",
+                  "prog-cross-validation-split",
+                  "prog-git-branching",
+                  "prog-http-foundations",
+                  "prog-restful-apis",
+                  "prog-serialization-protocols",
+                  "sql-relational-algebra",
+                  "sql-pk-fk-constraints",
+                  "sql-basic-ddl-dml",
+                  "sql-select-where-filtering",
+                  "sql-aggregation-group-by",
+                  "sql-having-filtering",
+                  "sql-table-joins",
+                  "sql-subqueries-set-ops",
+                  "sql-normalization-3nf",
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              },
+              {
+                "id": "b528",
+                "x": "IBM Data Science",
+                "t": "cert",
+                "s": "none",
+                "linkedConcepts": [
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              }
+            ],
+            [
+              {
+                "id": "b8",
+                "t": "proj",
+                "x": "Modular Conformal Package (PyPI, OOP, pytest)"
+              },
+              {
+                "id": "b9",
+                "t": "cert",
+                "x": "Fast-API & Pydantic Masterclass (Course)",
+                "s": "none"
+              },
+              {
+                "id": "b523",
+                "x": "IBM Data Analyst",
+                "t": "cert",
+                "s": "none",
+                "linkedConcepts": [
+                  "prog-var-types",
+                  "prog-control-flow",
+                  "prog-functions-passing",
+                  "prog-memory-structures",
+                  "prog-file-io",
+                  "prog-exceptions-error",
+                  "prog-string-regex",
+                  "prog-cli-argparse",
+                  "prog-oop-foundations",
+                  "prog-virtual-environments",
+                  "prog-functional-primitives",
+                  "prog-tabular-scoring-pipeline",
+                  "prog-cross-validation-split",
+                  "prog-git-branching",
+                  "prog-http-foundations",
+                  "prog-restful-apis",
+                  "prog-serialization-protocols",
+                  "sql-relational-algebra",
+                  "sql-pk-fk-constraints",
+                  "sql-basic-ddl-dml",
+                  "sql-select-where-filtering",
+                  "sql-aggregation-group-by",
+                  "sql-having-filtering",
+                  "sql-table-joins",
+                  "sql-subqueries-set-ops",
+                  "sql-normalization-3nf",
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              },
+              {
+                "id": "b529",
+                "x": "IBM Data Science",
+                "t": "cert",
+                "s": "none",
+                "linkedConcepts": [
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              }
+            ],
+            [
+              {
+                "id": "b11",
+                "t": "proj",
+                "x": "Containerized Model Service (FastAPI + Docker)",
+                "s": "none"
+              },
+              {
+                "id": "b12",
+                "t": "cert",
+                "x": "Docker & Containerization Essentials (Course)",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b14",
+                "t": "proj",
+                "x": "Async Multi-Agent Execution Engine",
+                "s": "none"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "sql",
+          "col1": "SQL & Database",
+          "col2": "",
+          "levelNames": [
+            "Basic CRUD/SELECT",
+            "Advanced SQL/ETL",
+            "NoSQL/Big Data",
+            "Vector Databases",
+            "Hybrid Graph/Vector"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b16",
+                "t": "other",
+                "x": "Leetcode Practice",
+                "s": "progress",
+                "linkedConcepts": [
+                  "sql-select-where-filtering",
+                  "sql-aggregation-group-by",
+                  "sql-having-filtering",
+                  "sql-table-joins",
+                  "sql-subqueries-set-ops",
+                  "sql-crud-operations",
+                  "sql-relational-algebra",
+                  "sql-pk-fk-constraints",
+                  "sql-window-functions",
+                  "sql-window-framing",
+                  "sql-offset-analytic-functions",
+                  "sql-ctes-recursive",
+                  "prog-control-flow",
+                  "prog-memory-structures",
+                  "prog-functions-passing",
+                  "prog-string-regex",
+                  "prog-var-types",
+                  "prog-functional-primitives",
+                  "gov-cleaning-type-enforcement",
+                  "gov-script-validation-checkers",
+                  "gov-crud-integrity-constraints",
+                  "gov-schema-drift-governance"
+                ]
+              },
+              {
+                "id": "b17",
+                "t": "proj",
+                "x": "Personal Songlist Design",
+                "s": "none"
+              },
+              {
+                "id": "b506",
+                "t": "cert",
+                "x": "IBM Data Analyst",
+                "s": "done",
+                "linkedConcepts": [
+                  "prog-var-types",
+                  "prog-control-flow",
+                  "prog-functions-passing",
+                  "prog-memory-structures",
+                  "prog-file-io",
+                  "prog-exceptions-error",
+                  "prog-string-regex",
+                  "prog-cli-argparse",
+                  "prog-oop-foundations",
+                  "prog-virtual-environments",
+                  "prog-functional-primitives",
+                  "prog-tabular-scoring-pipeline",
+                  "prog-cross-validation-split",
+                  "prog-git-branching",
+                  "prog-http-foundations",
+                  "prog-restful-apis",
+                  "prog-serialization-protocols",
+                  "sql-relational-algebra",
+                  "sql-pk-fk-constraints",
+                  "sql-basic-ddl-dml",
+                  "sql-select-where-filtering",
+                  "sql-aggregation-group-by",
+                  "sql-having-filtering",
+                  "sql-table-joins",
+                  "sql-subqueries-set-ops",
+                  "sql-normalization-3nf",
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              },
+              {
+                "id": "b508",
+                "t": "cert",
+                "x": "IBM Data Science",
+                "s": "done",
+                "linkedConcepts": [
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              },
+              {
+                "id": "b533",
+                "x": "Statistics in Violin Learning",
+                "t": "proj",
+                "s": "done",
+                "linkedConcepts": [
+                  "sql-select-where-filtering"
+                ]
+              },
+              {
+                "id": "b534",
+                "x": "Statistics in Violin Learning",
+                "t": "proj",
+                "s": "done",
+                "linkedConcepts": [
+                  "sql-select-where-filtering"
+                ]
+              },
+              {
+                "id": "b535",
+                "x": "Statistics in Violin Learning",
+                "t": "proj",
+                "s": "done",
+                "linkedConcepts": [
+                  "sql-select-where-filtering"
+                ]
+              }
+            ],
+            [
+              {
+                "id": "b18",
+                "t": "other",
+                "x": "Leetcode Practice",
+                "s": "progress",
+                "linkedConcepts": [
+                  "sql-select-where-filtering",
+                  "sql-aggregation-group-by",
+                  "sql-having-filtering",
+                  "sql-table-joins",
+                  "sql-subqueries-set-ops",
+                  "sql-crud-operations",
+                  "sql-relational-algebra",
+                  "sql-pk-fk-constraints",
+                  "sql-window-functions",
+                  "sql-window-framing",
+                  "sql-offset-analytic-functions",
+                  "sql-ctes-recursive",
+                  "prog-control-flow",
+                  "prog-memory-structures",
+                  "prog-functions-passing",
+                  "prog-string-regex",
+                  "prog-var-types",
+                  "prog-functional-primitives",
+                  "gov-cleaning-type-enforcement",
+                  "gov-script-validation-checkers",
+                  "gov-crud-integrity-constraints",
+                  "gov-schema-drift-governance"
+                ]
+              },
+              {
+                "id": "b524",
+                "x": "IBM Data Analyst",
+                "t": "cert",
+                "s": "none",
+                "linkedConcepts": [
+                  "prog-var-types",
+                  "prog-control-flow",
+                  "prog-functions-passing",
+                  "prog-memory-structures",
+                  "prog-file-io",
+                  "prog-exceptions-error",
+                  "prog-string-regex",
+                  "prog-cli-argparse",
+                  "prog-oop-foundations",
+                  "prog-virtual-environments",
+                  "prog-functional-primitives",
+                  "prog-tabular-scoring-pipeline",
+                  "prog-cross-validation-split",
+                  "prog-git-branching",
+                  "prog-http-foundations",
+                  "prog-restful-apis",
+                  "prog-serialization-protocols",
+                  "sql-relational-algebra",
+                  "sql-pk-fk-constraints",
+                  "sql-basic-ddl-dml",
+                  "sql-select-where-filtering",
+                  "sql-aggregation-group-by",
+                  "sql-having-filtering",
+                  "sql-table-joins",
+                  "sql-subqueries-set-ops",
+                  "sql-normalization-3nf",
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              },
+              {
+                "id": "b530",
+                "x": "IBM Data Science",
+                "t": "cert",
+                "s": "none",
+                "linkedConcepts": [
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              }
+            ],
+            [
+              {
+                "id": "b20",
+                "t": "proj",
+                "x": "Hybrid Search Engine (SQL + Vector DB)",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b23",
+                "t": "proj",
+                "x": "Production Analytics Data Mart (ELT)",
+                "s": "none"
+              },
+              {
+                "id": "b24",
+                "t": "cert",
+                "x": "dbt Fundamentals (Course)"
+              }
+            ],
+            [
+              {
+                "id": "b26",
+                "t": "proj",
+                "x": "In-Memory Time-Series Analytics Engine",
+                "s": "none"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "stats",
+          "col1": "Stats & Modeling",
+          "col2": "",
+          "levelNames": [
+            "Classical Statistical Learning, Empirical Risk & Basic Validation",
+            "Differentiable Representations, Core Dynamic States & Adaptive Calibration",
+            "Sequence Attention, Foundation Alignment & Risk-Controlled Sets",
+            "Continuous Stochastic SDEs, Multimodal Fusion & Invariant Causal Bounds",
+            "Latent Reasoning Dynamics, Trajectory Policy RL & Evaluator Search"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b28",
+                "t": "proj",
+                "x": "Statistics in Violin Learning",
+                "s": "done",
+                "linkedConcepts": [
+                  "sql-select-where-filtering"
+                ]
+              },
+              {
+                "id": "b32",
+                "t": "proj",
+                "x": "Personal Songlist Design",
+                "s": "none"
+              },
+              {
+                "id": "b509",
+                "t": "cert",
+                "x": "IBM Data Science",
+                "s": "done",
+                "linkedConcepts": [
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              },
+              {
+                "id": "b525",
+                "x": "IBM Data Analyst",
+                "t": "cert",
+                "s": "none",
+                "linkedConcepts": [
+                  "prog-var-types",
+                  "prog-control-flow",
+                  "prog-functions-passing",
+                  "prog-memory-structures",
+                  "prog-file-io",
+                  "prog-exceptions-error",
+                  "prog-string-regex",
+                  "prog-cli-argparse",
+                  "prog-oop-foundations",
+                  "prog-virtual-environments",
+                  "prog-functional-primitives",
+                  "prog-tabular-scoring-pipeline",
+                  "prog-cross-validation-split",
+                  "prog-git-branching",
+                  "prog-http-foundations",
+                  "prog-restful-apis",
+                  "prog-serialization-protocols",
+                  "sql-relational-algebra",
+                  "sql-pk-fk-constraints",
+                  "sql-basic-ddl-dml",
+                  "sql-select-where-filtering",
+                  "sql-aggregation-group-by",
+                  "sql-having-filtering",
+                  "sql-table-joins",
+                  "sql-subqueries-set-ops",
+                  "sql-normalization-3nf",
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              }
+            ],
+            [
+              {
+                "id": "b33",
+                "t": "other",
+                "x": "Tabular ML Competitions (Kaggle)"
+              },
+              {
+                "id": "b34",
+                "t": "cert",
+                "x": "Andrew Ng ML Specialization (DeepLearning.AI)"
+              },
+              {
+                "id": "b29",
+                "t": "proj",
+                "x": "Conformal Prediction in NBA Data",
+                "s": "done"
+              },
+              {
+                "id": "b30",
+                "t": "proj",
+                "x": "Local Coverage in Conformal Prediction",
+                "s": "done"
+              },
+              {
+                "id": "b31",
+                "t": "proj",
+                "x": "Corbin Carroll Project",
+                "s": "done"
+              },
+              {
+                "id": "b526",
+                "x": "IBM Data Analyst",
+                "t": "cert",
+                "s": "none",
+                "linkedConcepts": [
+                  "prog-var-types",
+                  "prog-control-flow",
+                  "prog-functions-passing",
+                  "prog-memory-structures",
+                  "prog-file-io",
+                  "prog-exceptions-error",
+                  "prog-string-regex",
+                  "prog-cli-argparse",
+                  "prog-oop-foundations",
+                  "prog-virtual-environments",
+                  "prog-functional-primitives",
+                  "prog-tabular-scoring-pipeline",
+                  "prog-cross-validation-split",
+                  "prog-git-branching",
+                  "prog-http-foundations",
+                  "prog-restful-apis",
+                  "prog-serialization-protocols",
+                  "sql-relational-algebra",
+                  "sql-pk-fk-constraints",
+                  "sql-basic-ddl-dml",
+                  "sql-select-where-filtering",
+                  "sql-aggregation-group-by",
+                  "sql-having-filtering",
+                  "sql-table-joins",
+                  "sql-subqueries-set-ops",
+                  "sql-normalization-3nf",
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              },
+              {
+                "id": "b531",
+                "x": "IBM Data Science",
+                "t": "cert",
+                "s": "none",
+                "linkedConcepts": [
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              }
+            ],
+            [
+              {
+                "id": "b36",
+                "t": "cert",
+                "x": "DeepLearning.AI NLP Specialization / HF Deep Learning"
+              }
+            ],
+            [
+              {
+                "id": "b39",
+                "t": "paper",
+                "x": "Research Papers (Advanced ML)",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b40",
+                "t": "paper",
+                "x": "Research Papers (Frontier Models)",
+                "s": "none"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "cloud",
+          "col1": "Cloud & Infrastructure",
+          "col2": "",
+          "levelNames": [
+            "Virtual Machines",
+            "Containers & Orchestration",
+            "Serverless & Event-Driven Architecture",
+            "GPU Acceleration & High-Performance Computing",
+            "Frontier Supercomputing, ASIC Clusters & Sovereign Cloud Infrastructure"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b41",
+                "t": "cert",
+                "x": "Hands-on Cloud & Linux Fundamentals (AWS EC2/SSH)"
+              }
+            ],
+            [
+              {
+                "id": "b43",
+                "t": "cert",
+                "x": "MLOps Specialization"
+              }
+            ],
+            [
+              {
+                "id": "b44",
+                "t": "cert",
+                "x": "Azure DP-100"
+              }
+            ],
+            [
+              {
+                "id": "b45",
+                "t": "cert",
+                "x": "AWS ML Engineer – Associate OR GCP Professional Data Engineer"
+              }
+            ],
+            [
+              {
+                "id": "b47",
+                "t": "proj",
+                "x": "Automated Infrastructure Provisioning (IaC)",
+                "s": "none"
+              },
+              {
+                "id": "b48",
+                "t": "cert",
+                "x": "Terraform Basics for Cloud Engineers",
+                "s": "none"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "rowb502",
+          "col1": "Data Visualization",
+          "col2": "",
+          "levelNames": [
+            "Tool-Based Visual Exploration",
+            "Interactive Web Dashboards & Semantic Layers",
+            "AI-Augmented Visualization & NLQ",
+            "Predictive & Inferential Dashboards",
+            "AI System Observability, Topology & Spatial Perception"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b510",
+                "t": "proj",
+                "x": "Personal Songlist Design",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b504",
+                "t": "cert",
+                "x": "IBM Data Analyst",
+                "s": "done",
+                "linkedConcepts": [
+                  "prog-var-types",
+                  "prog-control-flow",
+                  "prog-functions-passing",
+                  "prog-memory-structures",
+                  "prog-file-io",
+                  "prog-exceptions-error",
+                  "prog-string-regex",
+                  "prog-cli-argparse",
+                  "prog-oop-foundations",
+                  "prog-virtual-environments",
+                  "prog-functional-primitives",
+                  "prog-tabular-scoring-pipeline",
+                  "prog-cross-validation-split",
+                  "prog-git-branching",
+                  "prog-http-foundations",
+                  "prog-restful-apis",
+                  "prog-serialization-protocols",
+                  "sql-relational-algebra",
+                  "sql-pk-fk-constraints",
+                  "sql-basic-ddl-dml",
+                  "sql-select-where-filtering",
+                  "sql-aggregation-group-by",
+                  "sql-having-filtering",
+                  "sql-table-joins",
+                  "sql-subqueries-set-ops",
+                  "sql-normalization-3nf",
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              }
+            ],
+            [
+              {
+                "id": "b511",
+                "t": "proj",
+                "x": "Conversational Text-to-VegaLite Analytics Engine"
+              }
+            ],
+            [
+              {
+                "id": "b512",
+                "t": "proj",
+                "x": "Live What-If Simulator with Conformal Bounds"
+              }
+            ],
+            [
+              {
+                "id": "b513",
+                "t": "proj",
+                "x": "Multi-Agent Dynamic Topology & Time-Travel IDE"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "rowb503",
+          "col1": "Data Governance & Architecture",
+          "col2": "",
+          "levelNames": [
+            "Operational Data Management",
+            "Systematic Master Data & Metadata Management",
+            "Enterprise Data Governance & Observability",
+            "Data Architecture & Modern Fabrics",
+            "Autonomous AI Governance & Sovereign Architecture"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b514",
+                "t": "proj",
+                "x": "Relational Ingestion & Sanitization Engine"
+              }
+            ],
+            [
+              {
+                "id": "b515",
+                "t": "proj",
+                "x": "Metadata Catalog & Automated Quality Testing (dbt)"
+              }
+            ],
+            [
+              {
+                "id": "b516",
+                "t": "proj",
+                "x": "OpenLineage Observability & SLA Monitor"
+              }
+            ],
+            [
+              {
+                "id": "b517",
+                "t": "proj",
+                "x": "Domain Data Mesh & Secure Hybrid Vector Fabric"
+              },
+              {
+                "id": "b519",
+                "t": "cert",
+                "x": "Databricks Data Engineer Pro / Snowflake Architect"
+              }
+            ],
+            [
+              {
+                "id": "b518",
+                "t": "proj",
+                "x": "Agent Governance Sandbox & Cryptographic Ledger"
+              },
+              {
+                "id": "b520",
+                "t": "cert",
+                "x": "DAMA CDMP Master / TOGAF Enterprise Architect"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "agent",
+          "col1": "Agent Orchestration",
+          "col2": "",
+          "levelNames": [
+            "Prompt Engineering & Structured Outputs",
+            "Context Engineering & Memory Compaction",
+            "Harness Engineering & Tool Integration",
+            "Loop Engineering & Autonomous Iteration",
+            "Graph Engineering & Multi-Agent State Machines"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b50",
+                "t": "proj",
+                "x": "Personal Knowledge System"
+              },
+              {
+                "id": "b527",
+                "x": "IBM Data Analyst",
+                "t": "cert",
+                "s": "none",
+                "linkedConcepts": [
+                  "prog-var-types",
+                  "prog-control-flow",
+                  "prog-functions-passing",
+                  "prog-memory-structures",
+                  "prog-file-io",
+                  "prog-exceptions-error",
+                  "prog-string-regex",
+                  "prog-cli-argparse",
+                  "prog-oop-foundations",
+                  "prog-virtual-environments",
+                  "prog-functional-primitives",
+                  "prog-tabular-scoring-pipeline",
+                  "prog-cross-validation-split",
+                  "prog-git-branching",
+                  "prog-http-foundations",
+                  "prog-restful-apis",
+                  "prog-serialization-protocols",
+                  "sql-relational-algebra",
+                  "sql-pk-fk-constraints",
+                  "sql-basic-ddl-dml",
+                  "sql-select-where-filtering",
+                  "sql-aggregation-group-by",
+                  "sql-having-filtering",
+                  "sql-table-joins",
+                  "sql-subqueries-set-ops",
+                  "sql-normalization-3nf",
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              },
+              {
+                "id": "b532",
+                "x": "IBM Data Science",
+                "t": "cert",
+                "s": "none",
+                "linkedConcepts": [
+                  "sql-database-engine-architecture",
+                  "sql-acid-properties",
+                  "sql-window-framing",
+                  "viz-perception-channels",
+                  "viz-exploratory-charts",
+                  "viz-scripting-engines",
+                  "viz-bi-tools",
+                  "viz-storytelling-data",
+                  "viz-dashboard-grids",
+                  "viz-interactive-filtering",
+                  "viz-web-frameworks",
+                  "viz-declarative-engines",
+                  "stats-ols-regression",
+                  "stats-bias-variance-tradeoff",
+                  "stats-cross-validation-roc",
+                  "stats-ridge-lasso-regularization",
+                  "stats-dot-product",
+                  "stats-empirical-risk-minimization",
+                  "stats-scalar-evaluation-metric",
+                  "stats-logreg-cross-entropy",
+                  "gov-tabular-ingestion-hygiene",
+                  "gov-schema-normalization",
+                  "gov-cleaning-type-enforcement",
+                  "gov-crud-integrity-constraints",
+                  "gov-storage-layouts-partitioning",
+                  "gov-script-validation-checkers",
+                  "gov-pii-masking-tokenization",
+                  "gov-regulatory-compliance",
+                  "agent-role-formatting",
+                  "agent-in-context-learning",
+                  "agent-chain-of-thought",
+                  "agent-structured-outputs",
+                  "others-conversion-rate"
+                ]
+              }
+            ],
+            [
+              {
+                "id": "b51",
+                "t": "cert",
+                "x": "Advanced RAG for LLMs",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b52",
+                "t": "cert",
+                "x": "DeepLearning.AI: AI Agentic Design Patterns / Advanced RAG",
+                "s": "none"
+              },
+              {
+                "id": "b53",
+                "t": "proj",
+                "x": "Automated Web & API Scraping Agent",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b56",
+                "t": "paper",
+                "x": "DeepSeek-R1 / OpenAI o1 Papers",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b59",
+                "t": "paper",
+                "x": "Test-Time Compute Scaling & Reasoning RL (GRPO)",
+                "s": "none"
+              }
+            ]
+          ]
+        }
       ]
     },
     {
-      id:'domain', icon:'&#x1F310;', title:'Domain Knowledge', collapsed:false,
-      rows:[
-        {id:'aih', type:'inh', label:'AI Ecosystem', icon:'&#x1F916;', color:'#93c5fd', bg:'rgba(96,165,250,.06)'},
-        {id:'ai_str', col1:'', col2:'AI Ecosystem & Strategy',
-         levelNames:['Global Value Chain','Competitive Moats','Market Challenges','Regulatory & Compliance','Architectural Constraints'],
-         cells:[
-           [{id:'b61',t:'other',x:'Industry Research'}],
-           [{id:'b62',t:'other',x:'Industry Research'}],
-           [{id:'b63',t:'proj',x:'Automated Competitive Intelligence Engine → Obsidian KG'},{id:'b64',t:'other',x:'Obsidian REST API · SEC EDGAR · arXiv API'}],
-           [{id:'b65',t:'paper',x:'Enterprise AI Benchmarking & System Economics (MoE, DeepSeek-V3/R1)'}],
-           [{id:'b66',t:'proj',x:'Ecosystem Moat & Value Chain Strategy (CapEx vs ROI Report)'},{id:'b67',t:'other',x:'SEC EDGAR parser · arXiv API'}]
-         ]},
-        {id:'ai_imp', col1:'', col2:'Impact & Application',
-         levelNames:['GenAI Use-Case Mapping','User Impact & Psychology','Financial Value Streams','Change Management','Business Model Innovation'],
-         cells:[
-           [{id:'b68',t:'other',x:'GenAI Enterprise Use-Case Mapping'}],
-           [{id:'b69',t:'proj',x:'Obsidian KG Auto-Summarizer (concept_agent)'}],
-           [{id:'b70',t:'proj',x:'Domain LLM Evaluation Challenge (LLM-as-a-Judge)'},{id:'b71',t:'other',x:'HF evaluate library · OpenAI API'}],
-           [{id:'b72',t:'paper',x:'AI Alignment & Safety Governance (RLAIF, Constitutional AI, EU AI Act)'}],
-           [{id:'b73',t:'proj',x:'Enterprise Autonomous Agent Governance & Incident Response'},{id:'b74',t:'paper',x:'AI Alignment & Safety Governance (Risk Mitigation)'}]
-         ]},
-        {id:'autoh', type:'inh', label:'Automotive & Physical AI', icon:'&#x1F697;', color:'#fb923c', bg:'rgba(251,146,60,.06)'},
-        {id:'auto_dyn', col1:'', col2:'Industry Dynamics',
-         levelNames:['Global Value Chain','Competitive Moats','Market Challenges','Regulatory & Compliance','Market & Regulatory Constraints'],
-         cells:[
-           [{id:'b75',t:'other',x:'Industry Research'}],
-           [{id:'b76',t:'other',x:'Industry Research'}],
-           [{id:'b77',t:'proj',x:'AV Supply Chain Graph (Obsidian) — tier-1 suppliers, LiDAR/Radar/Camera'},{id:'b78',t:'other',x:'OEM financial reports & automotive market reports'}],
-           [{id:'b79',t:'proj',x:'AV Regulatory & Liability Framework Map'}],
-           [{id:'b80',t:'proj',x:'SDV Strategic Value Chain Analysis'}]
-         ]},
-        {id:'auto_mgmt', col1:'', col2:'Management & Org & Investment',
-         levelNames:['Execution','Management','Investment','Strategic Risk & Governance','Evolutionary Systemic Agility'],
-         cells:[
-           [{id:'b81',t:'other',x:'Automotive Product Lifecycle & APQP Fundamentals'}],
-           [{id:'b82',t:'cert',x:'CAPM – Certified Associate in Project Management'}],
-           [{id:'b83',t:'proj',x:'EV Battery & Autonomous Fleet ROI Model (5-yr cycles)'}],
-           [{id:'b84',t:'proj',x:'AV Robotaxi Unit Economics & Fleet Capex Model'}],
-           [{id:'b85',t:'proj',x:'Automotive Tech M&A & Joint Venture Valuation'}]
-         ]},
-        {id:'auto_ind', col1:'', col2:'Industrial Modeling',
-         levelNames:['KPIs & Metrics','Industry Modeling Patterns','Risk & Feature Logic','Systemic Scalability','Predictive Ecosystem'],
-         cells:[
-           [{id:'b86',t:'other',x:'Industry Research'}],
-           [{id:'b87',t:'other',x:'Industry Research'},{id:'b88',t:'paper',x:'Papers'}],
-           [{id:'b89',t:'cert',x:'NVIDIA Jetson AI & Robotics (Jetson Orin)'}],
-           [{id:'b90',t:'proj',x:'Autonomous Driving Perception Challenge (Waymo/NuScenes, 3D detection)'}],
-           [{id:'b91',t:'paper',x:'Spatial-Temporal & World Simulators (DiT, Sora, VLA robotics)'},{id:'b92',t:'other',x:'NuScenes/Waymo · NVIDIA Isaac Sim · PyTorch'}]
-         ]}
+      "id": "domain",
+      "icon": "&#x1F310;",
+      "title": "Domain Knowledge",
+      "collapsed": false,
+      "rows": [
+        {
+          "id": "aih",
+          "type": "inh",
+          "label": "AI Ecosystem",
+          "icon": "&#x1F916;",
+          "color": "#93c5fd",
+          "bg": "rgba(96,165,250,.06)"
+        },
+        {
+          "id": "ai_str",
+          "col1": "",
+          "col2": "AI Ecosystem & Strategy",
+          "levelNames": [
+            "Global Value Chain",
+            "Competitive Moats",
+            "Market Challenges",
+            "Regulatory & Compliance",
+            "Architectural Constraints"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b61",
+                "t": "proj",
+                "x": "Industry Research",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b62",
+                "t": "proj",
+                "x": "Industry Research",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b63",
+                "t": "proj",
+                "x": "Automated Competitive Intelligence Engine → Obsidian KG",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b65",
+                "t": "paper",
+                "x": "Enterprise AI Benchmarking & System Economics (MoE, DeepSeek-V3/R1)",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b66",
+                "t": "proj",
+                "x": "Ecosystem Moat & Value Chain Strategy (CapEx vs ROI Report)"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "ai_imp",
+          "col1": "",
+          "col2": "Impact & Application",
+          "levelNames": [
+            "GenAI Use-Case Mapping",
+            "User Impact & Psychology",
+            "Financial Value Streams",
+            "Change Management",
+            "Business Model Innovation"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b68",
+                "t": "cert",
+                "x": "GenAI Enterprise Use-Case Mapping"
+              }
+            ],
+            [
+              {
+                "id": "b69",
+                "t": "proj",
+                "x": "Obsidian KG Auto-Summarizer (concept_agent)",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b70",
+                "t": "other",
+                "x": "Domain LLM Evaluation Challenge (Kaggle: LLM-as-a-Judge)",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b72",
+                "t": "paper",
+                "x": "AI Alignment & Safety Governance (RLAIF, Constitutional AI, EU AI Act)",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b73",
+                "t": "proj",
+                "x": "Enterprise Autonomous Agent Governance & Incident Response",
+                "s": "none"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "autoh",
+          "type": "inh",
+          "label": "Automotive & Physical AI",
+          "icon": "&#x1F697;",
+          "color": "#fb923c",
+          "bg": "rgba(251,146,60,.06)"
+        },
+        {
+          "id": "auto_dyn",
+          "col1": "",
+          "col2": "Industry Dynamics",
+          "levelNames": [
+            "Global Value Chain",
+            "Competitive Moats",
+            "Market Challenges",
+            "Regulatory & Compliance",
+            "Market & Regulatory Constraints"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b75",
+                "t": "proj",
+                "x": "Industry Research"
+              }
+            ],
+            [
+              {
+                "id": "b76",
+                "t": "proj",
+                "x": "Industry Research"
+              }
+            ],
+            [
+              {
+                "id": "b77",
+                "t": "proj",
+                "x": "AV Supply Chain Graph (Obsidian) — tier-1 suppliers, LiDAR/Radar/Camera"
+              }
+            ],
+            [
+              {
+                "id": "b79",
+                "t": "proj",
+                "x": "AV Regulatory & Liability Framework Map"
+              }
+            ],
+            [
+              {
+                "id": "b80",
+                "t": "proj",
+                "x": "SDV Strategic Value Chain Analysis"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "auto_mgmt",
+          "col1": "",
+          "col2": "Management & Org & Investment",
+          "levelNames": [
+            "Execution",
+            "Management",
+            "Investment",
+            "Strategic Risk & Governance",
+            "Evolutionary Systemic Agility"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b81",
+                "t": "cert",
+                "x": "Automotive Product Lifecycle & APQP Fundamentals"
+              }
+            ],
+            [
+              {
+                "id": "b82",
+                "t": "cert",
+                "x": "CAPM – Certified Associate in Project Management"
+              }
+            ],
+            [
+              {
+                "id": "b83",
+                "t": "proj",
+                "x": "EV Battery & Autonomous Fleet ROI Model (5-yr cycles)"
+              }
+            ],
+            [
+              {
+                "id": "b84",
+                "t": "proj",
+                "x": "AV Robotaxi Unit Economics & Fleet Capex Model"
+              }
+            ],
+            [
+              {
+                "id": "b85",
+                "t": "proj",
+                "x": "Automotive Tech M&A & Joint Venture Valuation"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "auto_ind",
+          "col1": "",
+          "col2": "Industrial Modeling",
+          "levelNames": [
+            "KPIs & Metrics",
+            "Industry Modeling Patterns",
+            "Risk & Feature Logic",
+            "Systemic Scalability",
+            "Predictive Ecosystem"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b86",
+                "t": "proj",
+                "x": "Industry Research"
+              }
+            ],
+            [
+              {
+                "id": "b87",
+                "t": "proj",
+                "x": "Industry Research"
+              },
+              {
+                "id": "b88",
+                "t": "paper",
+                "x": "Automotive Paper L2"
+              }
+            ],
+            [
+              {
+                "id": "b89",
+                "t": "cert",
+                "x": "NVIDIA Jetson AI & Robotics (Jetson Orin)"
+              }
+            ],
+            [
+              {
+                "id": "b90",
+                "t": "other",
+                "x": "Autonomous Driving Perception Challenge (Kaggle: Waymo/NuScenes, 3D detection)",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b91",
+                "t": "paper",
+                "x": "Spatial-Temporal & World Simulators (DiT, Sora, VLA robotics)",
+                "s": "none"
+              }
+            ]
+          ]
+        }
+      ],
+      "levels": [
+        "L1",
+        "L2",
+        "L3",
+        "L4",
+        "L5"
       ]
     },
     {
-      id:'soft', icon:'&#x1F5E3;&#xFE0F;', title:'Soft Skills', collapsed:false,
-      rows:[
-        {id:'comm', col1:'Communication & Collaboration', col2:'',
-         levelNames:['Literal Clarity','Bilingual Translation & Synthesis','Subtext Decoding','Anticipatory Alignment','Anticipatory Value Negotiation'],
-         cells:[
-           [{id:'b130',t:'cert',x:'Business Writing & Technical Communication Essentials (Course)'},{id:'b131',t:'cert',x:'On Writing Well – William Zinsser (Book)'},{id:'b132',t:'other',x:'Grammarly / Hemingway Editor'}],
-           [{id:'b133',t:'cert',x:'&#x9EC3;&#x570B;&#x73CD;&#x300A;&#x89E3;&#x8B80;&#x8005;&#x300B; Reading Comprehension & Signal Extraction (Book)'}],
-           [{id:'b134',t:'cert',x:'&#x674E;&#x5D07;&#x5065;&#x300A;&#x85A9;&#x63D0;&#x723E;&#x7684;&#x5C0D;&#x8A71;&#x7DF4;&#x7FD2;&#x300B; Satir Conversation Practice (Book)'},{id:'b135',t:'cert',x:'&#x9673;&#x6155;&#x598A;&#x300A;&#x7528;&#x8AAA;&#x8A71;&#x6539;&#x8B8A;&#x4EBA;&#x8A2D;&#x300B; Positioning & Persona Verbal Training (Book)'},{id:'b136',t:'cert',x:'&#x6D2A;&#x9707;&#x5B87;&#x300A;&#x7CBE;&#x6578;&#x63D0;&#x554F;&#x300B; Precision Questioning (Book)'}],
-           [{id:'b137',t:'cert',x:'Toastmasters International – Visionary Communication Path'},{id:'b138',t:'cert',x:'Crucial Conversations – Kerry Patterson (Book)'}],
-           [{id:'b139',t:'proj',x:'Executive AI Alignment & Policy Blueprint (cross-dept AI governance)'},{id:'b140',t:'other',x:'HBR Leadership & Communication Case Studies'}]
-         ]},
-        {id:'pres', col1:'Presentation & Impact', col2:'',
-         levelNames:['Evidentiary Display','Insight-First Framing','Skepticism Defusion','High-Stakes Influence','Conceptual Reframing'],
-         cells:[
-           [{id:'b141',t:'cert',x:'Storytelling with Data – Cole Nussbaumer Knaflic (Course)'},{id:'b142',t:'other',x:'Canva / Figma / PowerPoint data slide templates'}],
-           [{id:'b143',t:'cert',x:'&#x8449;&#x4E19;&#x6210;&#x7684;&#x7C21;&#x5831;&#x8AB2; Presentation Class (Course)'},{id:'b144',t:'cert',x:'&#x5468;&#x9707;&#x5B87;&#x300A;&#x7528;&#x8072;&#x97F3;&#x7279;&#x8CEA;&#x300B; Voice Impact & Pitch (Course)'}],
-           [{id:'b145',t:'cert',x:'Toastmasters Pathways: Presentation Mastery (Level 4)'},{id:'b146',t:'proj',x:'Conference / Meetup Keynote (Conformal Prediction / Agentic Workflows)'}],
-           [{id:'b147',t:'proj',x:'PhD Thesis / Master\'s Project Defense (structure, slide-design, defense)'},{id:'b148',t:'other',x:'Mock defense panels with academic peers'}],
-           [{id:'b149',t:'proj',x:'Industry Keynote Speaker / Podcast Guest (AI/Data Science)'}]
-         ]},
-        {id:'proj_own', col1:'Project Ownership', col2:'',
-         levelNames:['Task Delivery','Milestone Breakdown','Ambiguity Structuring','Strategic Horizon Ownership','Systemic Transformation & Enterprise Design'],
-         cells:[
-           [{id:'b150',t:'cert',x:'Personal Productivity & Task Management System (Notion / Jira / Trello)'}],
-           [{id:'b151',t:'cert',x:'Agile Mindset & The Great Mental Models (Books)'},{id:'b152',t:'proj',x:'Personal Knowledge System Phase 1 (7-directory architecture)'}],
-           [{id:'b153',t:'cert',x:'CAPM – PMI (Certificate)'},{id:'b154',t:'proj',x:'End-to-End Data Science Project Lead (Corbin Carroll WAR / Industry Research)'}],
-           [{id:'b155',t:'proj',x:'Enterprise Knowledge Agent (Obsidian + Antigravity) — autonomous fallback loops, QA frameworks'},{id:'b156',t:'cert',x:'The Lean Startup – Eric Ries (Book)'}],
-           [{id:'b157',t:'proj',x:'Data & AI Strategy Roadmap for Organizations (multi-year technical & talent roadmap)'}]
-         ]}
+      "id": "soft",
+      "icon": "&#x1F5E3;&#xFE0F;",
+      "title": "Soft Skills",
+      "collapsed": false,
+      "rows": [
+        {
+          "id": "comm",
+          "col1": "Communication & Collaboration",
+          "col2": "",
+          "levelNames": [
+            "Literal Clarity",
+            "Bilingual Translation & Synthesis",
+            "Subtext Decoding",
+            "Anticipatory Alignment",
+            "Anticipatory Value Negotiation"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b130",
+                "t": "cert",
+                "x": "Business Writing & Technical Communication Essentials (Course)"
+              },
+              {
+                "id": "b131",
+                "t": "cert",
+                "x": "On Writing Well – William Zinsser (Book)"
+              }
+            ],
+            [
+              {
+                "id": "b133",
+                "t": "cert",
+                "x": "Reading Comprehension & Signal Extraction (Book)",
+                "s": "done"
+              }
+            ],
+            [
+              {
+                "id": "b134",
+                "t": "cert",
+                "x": "Satir Conversation Practice (Book)",
+                "s": "done"
+              },
+              {
+                "id": "b135",
+                "t": "cert",
+                "x": "Positioning & Persona Verbal Training (Book)",
+                "s": "done"
+              },
+              {
+                "id": "b136",
+                "t": "cert",
+                "x": "Precision Questioning (Book)",
+                "s": "done"
+              }
+            ],
+            [
+              {
+                "id": "b138",
+                "t": "cert",
+                "x": "Crucial Conversations – Kerry Patterson (Book)"
+              }
+            ],
+            [
+              {
+                "id": "b139",
+                "t": "proj",
+                "x": "Executive AI Alignment & Policy Blueprint (cross-dept AI governance)"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "pres",
+          "col1": "Presentation & Impact",
+          "col2": "",
+          "levelNames": [
+            "Evidentiary Display",
+            "Insight-First Framing",
+            "Skepticism Defusion",
+            "High-Stakes Influence",
+            "Conceptual Reframing"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b141",
+                "t": "cert",
+                "x": "Storytelling with Data – Cole Nussbaumer Knaflic (Course)"
+              }
+            ],
+            [
+              {
+                "id": "b143",
+                "t": "cert",
+                "x": "Presentation Class (Course)",
+                "s": "done"
+              },
+              {
+                "id": "b144",
+                "t": "cert",
+                "x": "Voice Impact & Pitch (Course)",
+                "s": "progress"
+              }
+            ],
+            [
+              {
+                "id": "b146",
+                "t": "proj",
+                "x": "Conference / Meetup Keynote (Conformal Prediction / Agentic Workflows)",
+                "s": "none"
+              }
+            ],
+            [
+              {
+                "id": "b147",
+                "t": "proj",
+                "x": "PhD Thesis / Master's Project Defense (structure, slide-design, defense)"
+              }
+            ],
+            [
+              {
+                "id": "b149",
+                "t": "proj",
+                "x": "Industry Keynote Speaker / Podcast Guest (AI/Data Science)"
+              }
+            ]
+          ]
+        },
+        {
+          "id": "proj_own",
+          "col1": "Project Ownership",
+          "col2": "",
+          "levelNames": [
+            "Task Delivery",
+            "Milestone Breakdown",
+            "Ambiguity Structuring",
+            "Strategic Horizon Ownership",
+            "Systemic Transformation & Enterprise Design"
+          ],
+          "cells": [
+            [
+              {
+                "id": "b150",
+                "t": "cert",
+                "x": "Personal Productivity & Task Management System (Notion / Jira / Trello)"
+              }
+            ],
+            [
+              {
+                "id": "b151",
+                "t": "cert",
+                "x": "Agile Mindset & The Great Mental Models (Books)"
+              }
+            ],
+            [
+              {
+                "id": "b153",
+                "t": "cert",
+                "x": "CAPM – PMI (Certificate)"
+              },
+              {
+                "id": "b154",
+                "t": "proj",
+                "x": "End-to-End Data Science Project Lead"
+              }
+            ],
+            [
+              {
+                "id": "b155",
+                "t": "proj",
+                "x": "Enterprise Knowledge Agent (Obsidian + Antigravity) — autonomous fallback loops, QA frameworks",
+                "s": "none"
+              },
+              {
+                "id": "b156",
+                "t": "cert",
+                "x": "The Lean Startup – Eric Ries (Book)"
+              }
+            ],
+            [
+              {
+                "id": "b157",
+                "t": "proj",
+                "x": "Data & AI Strategy Roadmap for Organizations (multi-year technical & talent roadmap)"
+              }
+            ]
+          ]
+        }
       ]
     }
   ]
@@ -1834,12 +4017,107 @@ function switchTab(tab){
 // FUNCTION TAB — notes keyed by "rowId::levelIndex"
 // ============================================================
 const FUNC_KEY = 'roadmap-func-notes-v1';
-let funcNotes = {};  // { "rowId::li": "text content" }
+const DEFAULT_FUNC_NOTES = {
+  "prog::0": "Automating manual tasks and data manipulation using procedural scripts.",
+  "prog::1": "Structuring codebases with object-oriented principles, modular design, and robust version control.",
+  "prog::2": "Building production-ready microservices, containerized applications, and RESTful interfaces.",
+  "prog::3": "Leveraging AI coding agents to write code, generate test suites, and maintain complex repositories.",
+  "prog::4": "Managing self-healing, self-refactoring, and autonomously deploying software systems.",
+  "sql::0": "Querying relational databases for fundamental data retrieval and basic aggregations.",
+  "sql::1": "Designing data warehouses, analytical pipelines, complex joins, and window functions.",
+  "sql::2": "Scaling distributed data pipelines and non-relational datastores across high-throughput streaming systems.",
+  "sql::3": "Storing and indexing high-dimensional embeddings for semantic search and AI retrieval workflows.",
+  "sql::4": "Unifying graph structure databases with vector spaces for multi-modal reasoning and complex relationship mapping.",
+  "stats::0": "Estimating parameters via closed-form linear algebra and empirical risk minimization over tabular data, establishing foundational resampling, variance decomposition, and non-parametric residual calibration.",
+  "stats::1": "Learning continuous non-linear latent manifolds via backpropagation and gradient descent, modeling discrete linear state transitions, and formulating adaptive prediction envelopes.",
+  "stats::2": "Modeling token probability distributions via self-attention and autoregression, scaling context windows, executing post-training preference alignment, and controlling arbitrary risk bounds over generated sequences.",
+  "stats::3": "Formulating continuous-time score-based diffusion processes, learning unified multimodal representation manifolds, and establishing invariant counterfactual bounds under structural distribution shift.",
+  "stats::4": "Optimizing multi-step deductive reasoning over extended token trajectories using verifier feedback, test-time tree search, credit assignment, and formal theorem-proving reinforcement learning loops.",
+  "cloud::0": "Provisioning and managing raw infrastructure-as-a-service instances in cloud environments.",
+  "cloud::1": "Deploying applications using serverless functions, managed datastores, and hosted machine learning platforms.",
+  "cloud::2": "Deploying applications using serverless functions, managed datastores, and hosted machine learning platforms.",
+  "cloud::3": "Engineering high-throughput distributed systems optimized for strict latency, cost, and availability constraints.",
+  "cloud::4": "Optimizing real-time inference across constrained on-device hardware and massively distributed edge clusters.",
+  "agent::0": "Designing system prompts, in-context exemplars, and strict output format validation schemas.",
+  "agent::1": "Managing dynamic retrieval windows, RAG pipelines, token compression, and long-term conversation state.",
+  "agent::2": "Building secure runtime execution boundaries, API sandboxes, and input/output guardrails around language models.",
+  "agent::3": "Implementing single-agent reasoning cycles, self-reflection loops, and automated error-retry mechanisms.",
+  "agent::4": "Architecting multi-agent network swarms, state-machine transitions, dynamic routing, and shared graph memory.",
+  "rowb501::0": "Conducting exploratory data analysis and static reporting using standard BI tools and plotting packages.",
+  "rowb501::1": "Designing structured, multi-page web applications and interactive dashboards with optimized data models.",
+  "rowb501::2": "Integrating natural language querying and Text-to-SQL engines to generate dynamic analytical charts.",
+  "rowb501::3": "Embedding live model inference into visual interfaces for real-time what-if simulations and uncertainty interval rendering.",
+  "rowb501::4": "Building interactive IDEs to visualize multi-agent state execution graphs, dynamic agent memory, and generative 3D spatial world models.",
+  "comm::0": "Clearly describing technical demands, project scopes, and findings so that cross-functional partners instantly understand what you are talking about.",
+  "comm::1": "Simultaneously converting vague business requests into concrete technical requirements, and breaking down complex statistical mechanics into intuitive business intuition.",
+  "comm::2": "Reading between the lines of stakeholder feedback to identify hidden organizational constraints, political sensitivities, or unspoken technical doubts.",
+  "comm::3": "Predicting what stakeholders actually need before they articulate it, preemptively designing communication and data structures that resolve future friction.",
+  "comm::4": "Projecting the unstated strategic demands and hidden anxieties of adversarial stakeholders, then structuring communication to negotiate a win-win compromise that aligns their competing goals with your technical roadmap before formal talks even begin.",
+  "pres::0": "Presenting clean charts and descriptive data points that visually support a factual conclusion during a meeting.",
+  "pres::1": "Structuring a presentation around the bottom-line business impact rather than technical steps, guiding the audience logically to your conclusion.",
+  "pres::2": "Anticipating pushback, actively diffusing stakeholder skepticism during a presentation, and defending methodological choices without causing defensiveness.",
+  "pres::3": "Persuading executive decision-makers to pivot strategy or allocate capital using high-impact, synthesized narratives built on risk-reward trade-offs.",
+  "pres::4": "Dismantling deeply held organizational dogmas through advanced narrative design, constructing a new mental model that alters how leadership fundamentally categorizes value and risk. ",
+  "proj_own::0": "Executing assigned, well-defined tasks reliably on schedule under direct supervision.",
+  "proj_own::1": "Taking a partially defined problem, breaking it down into distinct, manageable analytical milestones, and managing your own timeline.",
+  "proj_own::2": "Taking a completely open-ended, chaotic business problem with zero documentation and structuring it into a clear, phased execution roadmap.",
+  "proj_own::3": "Owning long-term, highly uncertain corporate capabilities, steering organizational direction through market shifts, and defining the roadmap where no historical precedent exists.",
+  "proj_own::4": "Taking complete ownership of an enterprise-wide foundational reinvention where the outcome dictates the long-term survival of the entire organization. Navigating a reality where multiple high-uncertainty initiatives intersect, successfully reorganizing the firm's operational structure, talent architecture, and core execution models to permanently alter its market position.",
+  "ai_str::0": "Mapping the macro AI stack.",
+  "ai_str::1": "Analyzing defensibility (compute clusters, proprietary data flywheels, infrastructure partnerships).",
+  "ai_str::2": "Sector-wide bottlenecks (e.g., the data wall, scaling plateaus, massive energy/power constraints).",
+  "ai_str::3": "Existing legal boundaries (e.g., EU AI Act, semiconductor export controls, copyright laws).",
+  "ai_str::4": "When frontier capabilities outpace existing laws and market structures. This is inventing solutions for unmapped territory.",
+  "ai_imp::0": "Mapping where AI generates raw value in external sectors (e.g., identifying that loan processing is a bank's highest-friction workflow).",
+  "ai_imp::1": "Understanding user trust, resistance, and human-AI collaboration loops in target workflows.",
+  "ai_imp::2": "Building compliance by design (e.g., alignment with the EU AI Act) to ensure products are legally deployable.",
+  "ai_imp::3": "Designing intuitive interfaces, guardrails, and feedback loops that help non-AI enterprises safely adopt advanced models.",
+  "ai_imp::4": "Transitioning clients from simple API usage to full \"Agentic Platforms\" that completely alter their underlying economic models.",
+  "auto_dyn::0": "Mapping how target sectors create, deliver, and capture value (e.g., raw material > assembly > distribution).",
+  "auto_dyn::1": "Analyzing market leaders, defensibility, and proprietary data advantages.",
+  "auto_dyn::2": "Identifying major structural bottlenecks and sector-wide pain points.",
+  "auto_dyn::3": "These are the strict \"safety rules\" written by governments or watchdogs to protect people.",
+  "auto_dyn::4": "When a new technology creates a market or risk profile that current regulations cannot govern and markets don't know how to price. This is inventing the new operational paradigm.",
+  "auto_mgmt::0": "Standardizing individual tasks, clean code practices, and operational safety (e.g., 5S for data pipelines).",
+  "auto_mgmt::1": "Process synchronization and identifying workflow bottlenecks using process tracking.",
+  "auto_mgmt::2": "Allocating capital, compute budgets, and engineering hours to high-ROI automation.",
+  "auto_mgmt::3": "Integrating operational safety with enterprise-wide risk management and compliance (e.g., EU AI Act adherence).",
+  "auto_mgmt::4": "If a disruptive new technology or market crash hits tomorrow, an evolutionary organization doesn't spend 9 months in meetings trying to restructure.",
+  "auto_ind::0": "Defining the core business objectives (North Star metrics, LTV, throughput, revenue growth) that data science must move.",
+  "auto_ind::1": "Knowing which family of models maps to specific industry problems.",
+  "auto_ind::2": "Translating real-world operational domain events into features while encoding the industry's risk profile, data leakage prevention, and initial cost-of-error parameters into the model's design.",
+  "auto_ind::3": "Moving past a single model to design how multiple predictive systems talk to each other across an entire enterprise.",
+  "auto_ind::4": "Using data modeling not just to predict a single outcome, but to run counterfactual simulations that guide executive business strategy.",
+  "rowb505::0": "Ingesting, cleaning, storing, and managing basic CRUD lifecycles and file/database assets across local and relational stores.",
+  "rowb505::1": "Establishing data dictionaries, cataloging, schema definitions, and Master Data Management (MDM) to ensure consistency across siloed sources.",
+  "rowb505::2": "Enforcing data ownership, policy compliance (GDPR, PII, security access), quality monitoring, and automated end-to-end data lineage across the enterprise.",
+  "rowb505::3": "Designing enterprise information blueprints, federated domain structures (Data Mesh/Lakehouse), and multi-modal context fabrics that connect structured and unstructured data to AI models.",
+  "rowb505::4": "Architecting decentralized topologies, cryptographic provenance, dynamic compliance guardrails, and liability alignment for self-evolving multi-agent systems.",
+  "rowb503::4": "Architecting decentralized topologies, cryptographic provenance, dynamic compliance guardrails, and liability alignment for self-evolving multi-agent systems.",
+  "rowb503::3": "Designing enterprise information blueprints, federated domain structures (Data Mesh/Lakehouse), and multi-modal context fabrics that connect structured and unstructured data to AI models.",
+  "rowb503::2": "Enforcing data ownership, policy compliance (GDPR, PII, security access), quality monitoring, and automated end-to-end data lineage across the enterprise.",
+  "rowb503::1": "Establishing data dictionaries, cataloging, schema definitions, and Master Data Management (MDM) to ensure consistency across siloed sources.",
+  "rowb503::0": "Ingesting, cleaning, storing, and managing basic CRUD lifecycles and file/database assets across local and relational stores.",
+  "rowb502::0": "Conducting exploratory data analysis and static reporting using standard BI tools and plotting packages.",
+  "rowb502::1": "Designing structured, multi-page web applications and interactive dashboards with optimized data models.",
+  "rowb502::2": "Integrating natural language querying and Text-to-SQL engines to generate dynamic analytical charts.",
+  "rowb502::3": "Embedding live model inference into visual interfaces for real-time what-if simulations and uncertainty interval rendering.",
+  "rowb502::4": "Building interactive IDEs to visualize multi-agent state execution graphs, dynamic agent memory, and generative 3D spatial world models."
+};
+let funcNotes = Object.assign({}, DEFAULT_FUNC_NOTES);  // { "rowId::li": "text content" }
 
 function loadFuncNotes(){
+  funcNotes = Object.assign({}, DEFAULT_FUNC_NOTES);
   try{
     const raw = localStorage.getItem(FUNC_KEY);
-    if(raw) funcNotes = JSON.parse(raw);
+    if(raw){
+      const saved = JSON.parse(raw);
+      if(saved && typeof saved === 'object'){
+        for(const [k, v] of Object.entries(saved)){
+          if(typeof v === 'string' && v.trim()) funcNotes[k] = v;
+        }
+      }
+    }
   } catch(e){}
 }
 
@@ -2060,6 +4338,7 @@ document.addEventListener('DOMContentLoaded', ()=>{
   render();
   switchTab('func');
   renderFuncTab();
+  document.querySelectorAll('.fn-area').forEach(ta => { if(typeof autoResize === 'function') autoResize(ta); });
   pushHistory();  // seed undo history with initial state
   if(loaded) showToast('&#x1F4C2; Central Function System loaded!');
 });
