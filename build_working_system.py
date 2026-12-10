@@ -432,21 +432,57 @@ h1 {
 
 .work-cl {
   display: flex;
-  align-items: center;
+  flex-direction: column;
+  align-items: flex-start;
   justify-content: center;
-  padding: 10px 12px;
-  text-align: center;
-  font-size: 9px;
-  font-weight: 600;
-  letter-spacing: .02em;
-  color: #cbd5e1;
+  gap: 4px;
+  padding: 12px 14px 12px 24px;
+  text-align: left;
+  background: var(--bg3);
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--tp);
   border-right: 1px solid var(--bdr);
-  line-height: 1.45;
+  line-height: 1.3;
   cursor: text;
   position: relative;
   word-break: break-word;
+  transition: background .15s;
 }
-.work-cl:hover { background: rgba(255,255,255,.02); }
+.work-cl:hover { background: rgba(255,255,255,.04); }
+.work-cl-icon {
+  font-size: 20px;
+  line-height: 1.1;
+}
+.work-cl-title {
+  font-family: 'Outfit', sans-serif;
+  font-size: 13.5px;
+  font-weight: 800;
+  color: var(--tp);
+  line-height: 1.25;
+  letter-spacing: .01em;
+}
+.work-cl-count {
+  font-size: 11px;
+  color: var(--ts);
+  font-weight: 600;
+}
+.row-drag-handle {
+  position: absolute;
+  left: 6px;
+  top: 50%;
+  transform: translateY(-50%);
+  color: var(--tm);
+  font-size: 14px;
+  line-height: 1;
+  cursor: grab;
+  opacity: 0.4;
+  padding: 4px 2px;
+  user-select: none;
+  transition: opacity .15s, color .15s;
+}
+.work-cl:hover .row-drag-handle { opacity: 0.95; color: var(--ts); }
+.row-drag-handle:active { cursor: grabbing; }
 
 .work-lc {
   padding: 10px 10px 16px;
@@ -1869,15 +1905,7 @@ body.highlighting .concept-block.hl-extended {
         <div>
           <label style="font-size:10px;font-weight:600;color:var(--ts);text-transform:uppercase;">Subject</label>
           <select id="work-dlg-subject" class="dlg-input" style="padding:6px 8px;font-size:11.5px;" onchange="renderConceptCheckboxes()">
-            <option value="all">All Subjects (8 Tracks)</option>
-            <option value="prog">Programming</option>
-            <option value="sql">SQL &amp; Database</option>
-            <option value="stats">Stats &amp; Modeling</option>
-            <option value="viz">Data Visualization</option>
-            <option value="gov">Data Governance</option>
-            <option value="cloud">Cloud &amp; Infrastructure</option>
-            <option value="agent">Agent Orchestration</option>
-            <option value="others">Others</option>
+            <option value="all">All Subjects (All Tracks)</option>
           </select>
         </div>
         <div>
@@ -2640,13 +2668,223 @@ function saveWorkState(triggerServer = false) {
   }
 }
 
+function getRowCategory(r) {
+  if (!r || r.type === 'inh') return '';
+  const rid = (r.id || '').toLowerCase().trim();
+  const c1 = (r.col1 || '').toLowerCase().trim();
+  const c2 = (r.col2 || '').toLowerCase().trim();
+  const text = (c1 + ' ' + c2).trim();
+
+  // 1. Exact ID & known legacy/generated row IDs first
+  if (rid === 'prog') return 'prog';
+  if (rid === 'sql') return 'sql';
+  if (rid === 'stats') return 'stats';
+  if (rid === 'cloud') return 'cloud';
+  if (rid === 'viz' || rid === 'data_viz' || rid === 'rowb502' || rid === 'rowb501') return 'viz';
+  if (rid === 'gov' || rid === 'data_gov' || rid === 'rowb503' || rid === 'rowb505') return 'gov';
+  if (rid === 'agent' || rid === 'agent_orch') return 'agent';
+  if (rid === 'ai_str') return 'ai_str';
+  if (rid === 'ai_imp') return 'ai_imp';
+  if (rid === 'auto_dyn' || rid === 'ind_dyn' || rid === 'quant_dyn' || rid === 'energy_dyn') return 'ind_dyn';
+  if (rid === 'auto_mgmt' || rid === 'ind_mgmt' || rid === 'quant_mgmt' || rid === 'energy_mgmt') return 'ind_mgmt';
+  if (rid === 'auto_ind' || rid === 'ind_model' || rid === 'quant_ind' || rid === 'energy_ind') return 'ind_model';
+  if (rid === 'comm') return 'comm';
+  if (rid === 'pres') return 'pres';
+  if (rid === 'proj_own') return 'proj_own';
+
+  // 2. Safe label-based fallback (specific phrases before generic ones)
+  if (text.includes('visual') || text.includes('viz')) return 'viz';
+  if (text.includes('governance') || text.includes('architecture')) return 'gov';
+  if (text.includes('agent') || text.includes('orchestrat')) return 'agent';
+  if (text.includes('ai ecosystem') || text.includes('strategy')) return 'ai_str';
+  if (text.includes('impact') && text.includes('application')) return 'ai_imp';
+  if (text.includes('industry dynamics')) return 'ind_dyn';
+  if (text.includes('management') && (text.includes('org') || text.includes('invest'))) return 'ind_mgmt';
+  if (text.includes('industrial model') || text.includes('industry model')) return 'ind_model';
+  if (text.includes('prog')) return 'prog';
+  if (text.includes('sql') || text.includes('database')) return 'sql';
+  if (text.includes('cloud') || text.includes('infra')) return 'cloud';
+  if (text.includes('stat') || text.includes('model')) return 'stats';
+  if (text.includes('communication') || text.includes('collaboration')) return 'comm';
+  if (text.includes('presentation')) return 'pres';
+  if (text.includes('project ownership') || text.includes('ownership')) return 'proj_own';
+  return rid;
+}
+
+function findWorkRowForCategory(catId, workData = null) {
+  const wd = workData || S_WORK;
+  if (!wd || !Array.isArray(wd.sections) || !catId) return null;
+  let normCat = String(catId).toLowerCase().trim();
+  if (normCat === 'data_viz') normCat = 'viz';
+  if (normCat === 'data_gov') normCat = 'gov';
+
+  // Pass 1: exact row ID match
+  for (const sec of wd.sections) {
+    for (const rw of (sec.rows || [])) {
+      if (rw.type === 'inh') continue;
+      if ((rw.id || '').toLowerCase().trim() === normCat) return rw;
+    }
+  }
+  // Pass 2: semantic category match (handles rowb502 -> viz, rowb503 -> gov, auto_dyn -> ind_dyn, custom IDs, etc.)
+  for (const sec of wd.sections) {
+    for (const rw of (sec.rows || [])) {
+      if (rw.type === 'inh') continue;
+      if (getRowCategory(rw) === normCat) return rw;
+    }
+  }
+  // Pass 3: match against DATABASE.categories name (handles custom 16th+ tracks or renamed rows)
+  if (typeof DATABASE !== 'undefined' && DATABASE && Array.isArray(DATABASE.categories)) {
+    const catObj = DATABASE.categories.find(c => (c.id || '').toLowerCase().trim() === normCat);
+    if (catObj && catObj.name) {
+      const catName = catObj.name.toLowerCase().trim();
+      for (const sec of wd.sections) {
+        for (const rw of (sec.rows || [])) {
+          if (rw.type === 'inh') continue;
+          const rwName = ((rw.col1 || '') + ' ' + (rw.col2 || '')).toLowerCase().trim();
+          if (rwName && (rwName === catName || rwName.includes(catName) || catName.includes(rwName))) {
+            return rw;
+          }
+        }
+      }
+    }
+  }
+  return null;
+}
+
+function backfillLinkedWorkBlocks() {
+  if (!S_WORK || !Array.isArray(S_WORK.sections) || !DATABASE || !Array.isArray(DATABASE.concepts)) return 0;
+  const statusRank = { done: 2, progress: 1, none: 0 };
+  const projectMap = new Map();
+
+  for (const sec of S_WORK.sections) {
+    for (const row of (sec.rows || [])) {
+      if (row.type === 'inh') continue;
+      for (const cell of (row.cells || [])) {
+        for (const b of (cell || [])) {
+          const title = (b && b.x ? String(b.x).trim() : '');
+          if (!title) continue;
+          const key = title.toLowerCase();
+          const linked = Array.isArray(b.linkedConcepts) ? b.linkedConcepts : [];
+          if (!projectMap.has(key)) {
+            projectMap.set(key, {
+              title,
+              type: b.t || 'proj',
+              status: b.s || 'none',
+              linked: new Set(linked)
+            });
+          } else {
+            const entry = projectMap.get(key);
+            linked.forEach(cid => entry.linked.add(cid));
+            if ((statusRank[b.s || 'none'] || 0) > (statusRank[entry.status || 'none'] || 0)) {
+              entry.status = b.s;
+            }
+            if ((!entry.type || entry.type === 'other') && b.t) entry.type = b.t;
+          }
+        }
+      }
+    }
+  }
+
+  let totalAdded = 0;
+  for (const entry of projectMap.values()) {
+    if (entry.linked.size === 0) continue;
+    const { autoAddedCount } = syncProjectAcrossMyWork(entry.title, entry.type, Array.from(entry.linked));
+    totalAdded += (autoAddedCount || 0);
+  }
+  return totalAdded;
+}
+
+function parseWorkLevelIndex(levelStr, workData = null) {
+  const wd = workData || S_WORK;
+  const maxIdx = Math.max(0, ((wd && wd.levels && wd.levels.length) || 5) - 1);
+  const m = String(levelStr || 'L1').match(/\d+/);
+  const idx = m ? (parseInt(m[0], 10) - 1) : 0;
+  return Math.max(0, Math.min(isNaN(idx) ? 0 : idx, maxIdx));
+}
+
+function migrateWorkStructure(workData) {
+  if (!workData || !Array.isArray(workData.sections)) return workData;
+
+  const statusRank = { done: 2, progress: 1, none: 0 };
+  const mergeBlocksIntoCell = (targetCell, sourceBlocks) => {
+    for (const b of (sourceBlocks || [])) {
+      if (!b) continue;
+      const key = (b.x || '').trim().toLowerCase();
+      const existing = key ? targetCell.find(eb => (eb.x || '').trim().toLowerCase() === key) : null;
+      if (existing) {
+        const mergedSet = new Set([...(existing.linkedConcepts || []), ...(b.linkedConcepts || [])]);
+        existing.linkedConcepts = Array.from(mergedSet);
+        const r1 = statusRank[existing.s || 'none'] || 0;
+        const r2 = statusRank[b.s || 'none'] || 0;
+        if (r2 > r1) existing.s = b.s;
+        if ((!existing.t || existing.t === 'other') && b.t) existing.t = b.t;
+      } else {
+        targetCell.push(JSON.parse(JSON.stringify(b)));
+      }
+    }
+  };
+
+  // 1. Ensure Technical section contains viz, gov, and agent rows if missing in older localStorage saves
+  const techSec = workData.sections.find(s => s.id === 'tech');
+  const defTech = (typeof DEFAULT_WORK_DATA !== 'undefined' && DEFAULT_WORK_DATA && DEFAULT_WORK_DATA.sections)
+    ? DEFAULT_WORK_DATA.sections.find(s => s.id === 'tech')
+    : null;
+  if (techSec && defTech && Array.isArray(techSec.rows)) {
+    for (const defRow of (defTech.rows || [])) {
+      if (defRow.type === 'inh') continue;
+      const cat = getRowCategory(defRow);
+      if (!findWorkRowForCategory(cat, workData)) {
+        techSec.rows.push(JSON.parse(JSON.stringify(defRow)));
+      }
+    }
+  }
+
+  // 2. Combine Automotive & Physical AI, Quantum Computing, and Energy & Plastics into Industrial Framework
+  const domSec = workData.sections.find(s => s.id === 'domain');
+  if (domSec && Array.isArray(domSec.rows)) {
+    const legacyIds = new Set(['quanth', 'quant_dyn', 'quant_mgmt', 'quant_ind', 'energyh', 'energy_dyn', 'energy_mgmt', 'energy_ind']);
+    const hasLegacy = domSec.rows.some(r => legacyIds.has(r.id) || (r.id === 'autoh' && r.label !== 'Industrial Framework'));
+    if (hasLegacy) {
+      const findRow = (id) => domSec.rows.find(r => r.id === id);
+      const autoh = findRow('autoh');
+      if (autoh) {
+        autoh.label = 'Industrial Framework';
+        autoh.icon = '&#x1F3ED;';
+        autoh.color = '#fb923c';
+        autoh.bg = 'rgba(251,146,60,.06)';
+      }
+      const mergeGroups = [
+        ['auto_dyn', ['quant_dyn', 'energy_dyn']],
+        ['auto_mgmt', ['quant_mgmt', 'energy_mgmt']],
+        ['auto_ind', ['quant_ind', 'energy_ind']]
+      ];
+      for (const [targetId, srcIds] of mergeGroups) {
+        const targetRow = findRow(targetId);
+        if (!targetRow) continue;
+        if (!Array.isArray(targetRow.cells)) targetRow.cells = [[], [], [], [], []];
+        for (const srcId of srcIds) {
+          const srcRow = findRow(srcId);
+          if (!srcRow || !Array.isArray(srcRow.cells)) continue;
+          for (let li = 0; li < srcRow.cells.length; li++) {
+            while (targetRow.cells.length <= li) targetRow.cells.push([]);
+            mergeBlocksIntoCell(targetRow.cells[li], srcRow.cells[li]);
+          }
+        }
+      }
+      domSec.rows = domSec.rows.filter(r => !legacyIds.has(r.id));
+    }
+  }
+
+  return workData;
+}
+
 function loadWorkState() {
   try {
     const raw = localStorage.getItem(WORK_SAVE_KEY) || localStorage.getItem('roadmap-dashboard-v3');
     if (raw) {
       const data = JSON.parse(raw);
       if (data.sections && data.levels) {
-        return {
+        return migrateWorkStructure({
           counter: data.counter || 600,
           mode: 'normal',
           levels: data.levels,
@@ -2654,11 +2892,11 @@ function loadWorkState() {
           activeType: 'all',
           activeStatus: 'all',
           sections: data.sections
-        };
+        });
       }
     }
   } catch (e) {}
-  return JSON.parse(JSON.stringify({
+  return migrateWorkStructure(JSON.parse(JSON.stringify({
     counter: 600,
     mode: 'normal',
     levels: DEFAULT_WORK_DATA.levels,
@@ -2666,7 +2904,7 @@ function loadWorkState() {
     activeType: 'all',
     activeStatus: 'all',
     sections: DEFAULT_WORK_DATA.sections
-  }));
+  })));
 }
 
 function filterWorkSection(secId) {
@@ -2721,28 +2959,9 @@ function renderWorkRoadmap() {
     };
   }
 
-  function getRowCategory(r) {
-    if (!r) return '';
-    const rid = (r.id || '').toLowerCase();
-    const c1 = (r.col1 || '').toLowerCase();
-    const c2 = (r.col2 || '').toLowerCase();
-    const text = rid + ' ' + c1 + ' ' + c2;
-    if (text.includes('prog')) return 'prog';
-    if (text.includes('sql') || text.includes('database')) return 'sql';
-    if (text.includes('stat') || text.includes('model')) return 'stats';
-    if (text.includes('cloud') || text.includes('infra')) return 'cloud';
-    if (text.includes('viz') || text.includes('visual')) return 'viz';
-    if (text.includes('gov') || text.includes('governance')) return 'gov';
-    if (text.includes('agent') || text.includes('orchestrat')) return 'agent';
-    if (rid === 'ai_str' || text.includes('ai ecosystem') && text.includes('strategy')) return 'ai_str';
-    if (rid === 'ai_imp' || (text.includes('ai ecosystem') && text.includes('impact'))) return 'ai_imp';
-    if (rid === 'auto_dyn' || rid === 'ind_dyn' || text.includes('industry dynamics')) return 'ind_dyn';
-    if (rid === 'auto_mgmt' || rid === 'ind_mgmt' || text.includes('industry management')) return 'ind_mgmt';
-    if (rid === 'auto_ind' || rid === 'ind_model' || text.includes('industry model')) return 'ind_model';
-    if (rid === 'comm' || text.includes('communication')) return 'comm';
-    if (rid === 'pres' || text.includes('presentation')) return 'pres';
-    if (rid === 'proj_own' || text.includes('project ownership') || text.includes('ownership')) return 'proj_own';
-    return rid;
+  const catMetaMap = {};
+  for (const cat of (DATABASE.categories || [])) {
+    catMetaMap[cat.id] = cat;
   }
 
   const { totalPositions } = getMarketDemandData();
@@ -2879,19 +3098,29 @@ function renderWorkRoadmap() {
 
       const hasCol1 = !!(row.col1 && row.col1.trim());
       const hasCol2 = !!(row.col2 && row.col2.trim());
+      const rowCatKey = getRowCategory(row);
+      const catMeta = catMetaMap[rowCatKey] || {};
+      const catColor = catMeta.color || '#60a5fa';
+      const catIcon = catMeta.icon || '&#x1F4DA;';
+      const rowBlockCount = (row.cells || []).reduce((acc, cell) => acc + (cell ? cell.length : 0), 0);
+      const editField = hasCol1 ? 'col1' : 'col2';
       let colHtml = '';
       if (hasCol1 && hasCol2) {
-        colHtml = `<div class="work-cl" style="grid-column:1/2" ondblclick="editWorkColLabel(event,'${sec.id}','${row.id}','col1')">
-          <span class="row-drag-handle" draggable="true" ondragstart="onWorkRowDragStart(event,'${sec.id}','${row.id}')">&#x22EE;</span>
-          ${escapeHtml(row.col1)}
+        colHtml = `<div class="work-cl" style="grid-column:1/2;border-left:4px solid ${catColor};" ondblclick="editWorkColLabel(event,'${sec.id}','${row.id}','col1')">
+          <span class="row-drag-handle" draggable="true" ondragstart="onWorkRowDragStart(event,'${sec.id}','${row.id}')" title="Drag to reorder row">&#x22EE;</span>
+          <span class="work-cl-icon">${catIcon}</span>
+          <span class="work-cl-title">${escapeHtml(row.col1)}</span>
         </div>
-        <div class="work-cl" style="grid-column:2/3;text-align:left;font-size:10.5px;" ondblclick="editWorkColLabel(event,'${sec.id}','${row.id}','col2')">
-          ${escapeHtml(row.col2)}
+        <div class="work-cl" style="grid-column:2/3;padding:12px 12px;" ondblclick="editWorkColLabel(event,'${sec.id}','${row.id}','col2')">
+          <span class="work-cl-title" style="font-size:12.5px;font-weight:700;">${escapeHtml(row.col2)}</span>
+          <span class="work-cl-count">${rowBlockCount} ${rowBlockCount === 1 ? 'item' : 'items'}</span>
         </div>`;
       } else {
-        colHtml = `<div class="work-cl" style="grid-column:1/3;text-align:left;font-weight:700;padding:10px 14px;" ondblclick="editWorkColLabel(event,'${sec.id}','${row.id}','col1')">
-          <span class="row-drag-handle" draggable="true" ondragstart="onWorkRowDragStart(event,'${sec.id}','${row.id}')">&#x22EE;</span>
-          ${escapeHtml(row.col1 || row.col2 || '')}
+        colHtml = `<div class="work-cl" style="grid-column:1/3;border-left:4px solid ${catColor};" ondblclick="editWorkColLabel(event,'${sec.id}','${row.id}','${editField}')">
+          <span class="row-drag-handle" draggable="true" ondragstart="onWorkRowDragStart(event,'${sec.id}','${row.id}')" title="Drag to reorder row">&#x22EE;</span>
+          <span class="work-cl-icon">${catIcon}</span>
+          <span class="work-cl-title">${escapeHtml(row.col1 || row.col2 || '')}</span>
+          <span class="work-cl-count">${rowBlockCount} ${rowBlockCount === 1 ? 'item' : 'items'}</span>
         </div>`;
       }
 
@@ -3122,12 +3351,46 @@ let _workEditBid = null;
 let _workPendingCell = null;
 let _selectedConceptIds = new Set();
 
+function populateWorkDlgSubjectDropdown() {
+  const sel = document.getElementById('work-dlg-subject');
+  if (!sel) return;
+  const prev = sel.value || 'all';
+  const cats = (typeof DATABASE !== 'undefined' && DATABASE && Array.isArray(DATABASE.categories)) ? DATABASE.categories : [];
+  const opts = [`<option value="all">All Subjects (${cats.length} Tracks)</option>`];
+  for (const cat of cats) {
+    const icon = cat.icon ? (cat.icon + ' ') : '';
+    opts.push(`<option value="${escapeHtml(cat.id)}">${icon}${escapeHtml(cat.name)}</option>`);
+  }
+  sel.innerHTML = opts.join('');
+  if (Array.from(sel.options).some(o => o.value === prev)) {
+    sel.value = prev;
+  } else {
+    sel.value = 'all';
+  }
+
+  const lvlSel = document.getElementById('work-dlg-level');
+  if (lvlSel && typeof DATABASE !== 'undefined' && DATABASE && Array.isArray(DATABASE.levels) && DATABASE.levels.length > 0) {
+    const prevLvl = lvlSel.value || 'all';
+    const lvlOpts = [`<option value="all">All Levels (L1-L${DATABASE.levels.length})</option>`];
+    for (const l of DATABASE.levels) {
+      lvlOpts.push(`<option value="${escapeHtml(l.id)}">${escapeHtml(l.name || l.id)}</option>`);
+    }
+    lvlSel.innerHTML = lvlOpts.join('');
+    if (Array.from(lvlSel.options).some(o => o.value === prevLvl)) {
+      lvlSel.value = prevLvl;
+    } else {
+      lvlSel.value = 'all';
+    }
+  }
+}
+
 function openAddWorkBlockDlg(e, rowId, li) {
   if (e) e.stopPropagation();
   _workEditBid = null;
   _workPendingCell = { rowId, li };
   _selectedConceptIds = new Set();
 
+  populateWorkDlgSubjectDropdown();
   document.getElementById('work-dlg-title').textContent = 'Add Block';
   document.getElementById('work-dlg-confirm-btn').textContent = 'Add Block';
   document.getElementById('work-dlg-text').value = '';
@@ -3199,6 +3462,7 @@ function openEditWorkBlock(e, bid) {
 
   _selectedConceptIds = new Set(found.block.linkedConcepts || []);
 
+  populateWorkDlgSubjectDropdown();
   document.getElementById('work-dlg-title').textContent = 'Edit Block';
   document.getElementById('work-dlg-confirm-btn').textContent = 'Save';
   document.getElementById('work-dlg-text').value = found.block.x || '';
@@ -3397,7 +3661,7 @@ function syncProjectAcrossMyWork(titleText, blockType = 'proj', linkedArray = []
     for (const row of sec.rows || []) {
       for (const cell of row.cells || []) {
         for (const b of cell) {
-          if (b.x.trim().toLowerCase() === normTitle) {
+          if (b && (b.x || '').trim().toLowerCase() === normTitle) {
             b.linkedConcepts = [...linkedArray];
             b.t = blockType;
             if (currentStatus !== 'none') b.s = currentStatus;
@@ -3412,44 +3676,33 @@ function syncProjectAcrossMyWork(titleText, blockType = 'proj', linkedArray = []
   const conceptMap = {};
   for (const c of (DATABASE.concepts || [])) conceptMap[c.id] = c;
 
-  const targetPlacements = new Set(); // set of "rowId::levelIndex"
+  const targetPlacements = new Set(); // set of "catId::levelIndex"
   for (const cid of linkedArray) {
     const c = conceptMap[cid];
     if (!c) continue;
 
-    // Map concept category to My Work row id
-    let rowId = c.category;
-    if (rowId === 'data_viz' || rowId === 'viz') rowId = 'viz';
-    if (rowId === 'data_gov' || rowId === 'gov') rowId = 'gov';
-    if (rowId === 'ind_dyn') rowId = 'auto_dyn';
-    if (rowId === 'ind_mgmt') rowId = 'auto_mgmt';
-    if (rowId === 'ind_model') rowId = 'auto_ind';
-    
-    // Level index
-    const lvlNum = parseInt((c.level || 'L1').replace('L', '')) - 1;
-    const li = Math.max(0, Math.min(lvlNum, S_WORK.levels.length - 1));
+    const catId = (c.category || '').toLowerCase().trim();
+    if (!catId) continue;
 
-    targetPlacements.add(`${rowId}::${li}`);
+    // Safe level index parsing (handles L1..L5, Level1..Level5)
+    const li = parseWorkLevelIndex(c.level);
+
+    targetPlacements.add(`${catId}::${li}`);
   }
 
   // 3. For each target placement, check if project already exists in that row and level. If not, auto-add!
   for (const placement of targetPlacements) {
-    const [rowId, liStr] = placement.split('::');
-    const li = parseInt(liStr);
+    const [catId, liStr] = placement.split('::');
+    const li = parseInt(liStr, 10);
 
     let foundInCell = false;
-    let targetRow = null;
+    const targetRow = findWorkRowForCategory(catId);
 
-    // Search for row across sections
-    for (const sec of S_WORK.sections) {
-      const r = sec.rows.find(rw => rw.id === rowId);
-      if (r) {
-        targetRow = r;
-        while (r.cells.length <= li) r.cells.push([]);
-        if (r.cells[li].some(b => b.x.trim().toLowerCase() === normTitle)) {
-          foundInCell = true;
-        }
-        break;
+    if (targetRow) {
+      if (!Array.isArray(targetRow.cells)) targetRow.cells = [[], [], [], [], []];
+      while (targetRow.cells.length <= li) targetRow.cells.push([]);
+      if (targetRow.cells[li].some(b => b.x && b.x.trim().toLowerCase() === normTitle)) {
+        foundInCell = true;
       }
     }
 
@@ -5956,13 +6209,15 @@ function openAddToWorkModal(cid) {
   // Populate datalist of existing unique task names
   dl.innerHTML = sortedTasks.map(t => `<option value="${escapeHtml(t)}"></option>`).join('');
 
-  // Populate Row dropdown for new work
+  // Populate Row dropdown for new work (skip subheader inh rows & match semantic category!)
   const rowSelect = document.getElementById('add-work-new-row-select');
   const rowOpts = [];
+  const conceptCat = (c.category || '').toLowerCase().trim();
   for (const s of S_WORK.sections) {
-    for (const r of s.rows) {
+    for (const r of (s.rows || [])) {
+      if (r.type === 'inh') continue;
       const label = `${s.title}: ${r.col1 || r.col2 || r.id}`;
-      const isSel = (r.id === c.category) ? 'selected' : '';
+      const isSel = (r.id === c.category || getRowCategory(r) === conceptCat) ? 'selected' : '';
       rowOpts.push(`<option value="${r.id}" ${isSel}>${escapeHtml(label)}</option>`);
     }
   }
@@ -5970,7 +6225,7 @@ function openAddToWorkModal(cid) {
 
   // Populate Level dropdown for new work
   const lvSelect = document.getElementById('add-work-new-level-select');
-  const targetLvIdx = Math.max(0, parseInt((c.level || 'L1').replace('L', '')) - 1);
+  const targetLvIdx = parseWorkLevelIndex(c.level);
   lvSelect.innerHTML = (S_WORK.levels || ['L1','L2','L3','L4','L5']).map((l, idx) => {
     return `<option value="${idx}" ${idx === targetLvIdx ? 'selected' : ''}>${l}</option>`;
   }).join('');
@@ -6110,7 +6365,7 @@ function confirmAddWorkLink() {
     // 2. If not found, create new block
     if (!found) {
       const rowId = document.getElementById('add-work-new-row-select').value;
-      const li = parseInt(document.getElementById('add-work-new-level-select').value) || 0;
+      const li = parseInt(document.getElementById('add-work-new-level-select').value, 10) || 0;
       const bType = document.getElementById('add-work-new-type-select').value || 'proj';
 
       const newBlock = {
@@ -6121,18 +6376,28 @@ function confirmAddWorkLink() {
         linkedConcepts: [cid]
       };
 
-      let inserted = false;
+      let targetRow = null;
       for (const s of S_WORK.sections) {
         for (const r of s.rows || []) {
-          if (r.id === rowId) {
-            if (!r.cells) r.cells = [[], [], [], [], []];
-            while (r.cells.length <= li) r.cells.push([]);
-            r.cells[li].push(newBlock);
-            inserted = true;
+          if (r.type !== 'inh' && r.id === rowId) {
+            targetRow = r;
             break;
           }
         }
-        if (inserted) break;
+        if (targetRow) break;
+      }
+      if (!targetRow && concept && concept.category) {
+        targetRow = findWorkRowForCategory(concept.category);
+      }
+      if (targetRow) {
+        if (!Array.isArray(targetRow.cells)) targetRow.cells = [[], [], [], [], []];
+        while (targetRow.cells.length <= li) targetRow.cells.push([]);
+        targetRow.cells[li].push(newBlock);
+      }
+      try {
+        syncProjectAcrossMyWork(taskName, bType, [cid]);
+      } catch (err) {
+        console.warn('sync error:', err);
       }
     } else {
       allLinked.add(cid);
@@ -6147,7 +6412,8 @@ function confirmAddWorkLink() {
     try {
       pushWorkHistory();
       renderWorkRoadmap();
-      saveWorkState(false);
+      renderAllLearning();
+      saveWorkState(true);
     } catch (err) {
       console.warn('save error:', err);
     }
@@ -6396,6 +6662,11 @@ document.addEventListener('DOMContentLoaded', async () => {
 
   loadCustomConceptsState();
   S_WORK = loadWorkState();
+  const initialBackfilled = backfillLinkedWorkBlocks();
+  if (initialBackfilled > 0) {
+    try { localStorage.setItem(WORK_SAVE_KEY, JSON.stringify(S_WORK)); } catch (e) {}
+  }
+  populateWorkDlgSubjectDropdown();
 
   renderWorkRoadmap();
   pushWorkHistory();
@@ -6444,6 +6715,7 @@ document.addEventListener('DOMContentLoaded', async () => {
         const del = new Set(idbDelta.deletedIds);
         DATABASE.concepts = DATABASE.concepts.filter(c => !del.has(c.id));
       }
+      populateWorkDlgSubjectDropdown();
       needsLearnRefresh = true;
     }
     if (idbSt && typeof idbSt === 'object' && Object.keys(idbSt).length > 0) {
@@ -6452,9 +6724,15 @@ document.addEventListener('DOMContentLoaded', async () => {
     }
     if (idbWork && idbWork.sections && idbWork.levels) {
       if (!localStorage.getItem(WORK_SAVE_KEY)) {
-        S_WORK = idbWork;
+        S_WORK = migrateWorkStructure(idbWork);
         needsWorkRefresh = true;
       }
+    }
+    const postIdbBackfilled = backfillLinkedWorkBlocks();
+    if (postIdbBackfilled > 0) {
+      try { localStorage.setItem(WORK_SAVE_KEY, JSON.stringify(S_WORK)); } catch (e) {}
+      syncWorkingSummaryToSharedStorage();
+      needsWorkRefresh = true;
     }
     if (needsWorkRefresh) renderWorkRoadmap();
     if (needsLearnRefresh) renderAllLearning();
